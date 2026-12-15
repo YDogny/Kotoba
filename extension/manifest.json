@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kotoba",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Traduire des mots entre le français et le japonais, et les garder dans un classeur personnel.",
   "icons": {
     "48": "icons/icon-48.png",
@@ -11,7 +11,16 @@
     "default_title": "Kotoba",
     "default_popup": "popup.html"
   },
-  "permissions": ["storage"],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+K" }
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "permissions": ["storage", "contextMenus"],
   "host_permissions": ["http://127.0.0.1/*"],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"

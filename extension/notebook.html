@@ -18,7 +18,10 @@
       <label><span>Rechercher</span><input name="q" type="search" maxlength="100" autocomplete="off"></label>
       <label><span>Étiquette</span><select name="tag"></select></label>
     </form>
-    <p id="summary" class="message" role="status"></p>
+    <div class="toolbar">
+      <p id="summary" class="message" role="status"></p>
+      <button id="export" type="button">Exporter en CSV</button>
+    </div>
     <div id="words"></div>
   </main>
   <footer>

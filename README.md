@@ -3,7 +3,7 @@
 Extension de navigateur pour traduire des mots entre le français et le japonais, et garder ceux que l'on veut retenir dans un classeur personnel.
 
 - **Traduction :** écriture, lecture en kana et en rōmaji, significations et phrases d'exemple.
-- **Classeur :** enregistrement avec note et étiquettes, recherche, filtre, modification et suppression.
+- **Classeur :** enregistrement avec note et étiquettes, recherche, filtre, modification, suppression et export CSV.
 
 L'extension fonctionne dans Firefox, Edge et Chrome. Elle s'appuie sur une API et une base PostgreSQL lancées sur votre machine.
 
@@ -57,6 +57,14 @@ Firefox retire les modules temporaires à sa fermeture : il faut alors recharger
 1. Ouvrir `edge://extensions` ou `chrome://extensions`.
 2. Activer le mode développeur.
 3. Cliquer sur « Charger l'extension non empaquetée » et choisir le dossier `extension`.
+
+Edge et Chrome peuvent signaler que `background.scripts` n'est pas pris en charge. C'est normal : cette ligne est destinée à Firefox.
+
+## Utiliser l'extension
+
+- **Raccourci :** `Alt+K` ouvre la fenêtre de traduction.
+- **Clic droit :** sélectionner un mot dans une page, puis « Traduire avec Kotoba ».
+- **Écouter :** le bouton n'apparaît que si une voix japonaise est installée. Dans Windows : Paramètres > Heure et langue > Voix > Ajouter des voix > Japonais, puis redémarrer le navigateur.
 
 La traduction s'utilise sans compte. Pour enregistrer un mot, créez un compte depuis le bouton « Compte ».
 

@@ -75,4 +75,9 @@ docker compose stop translate
 | 15/12/2026 | Tests automatisés | 62 réussis sur 62 |
 | 15/12/2026 | Tests automatisés, après l'ajout du rōmaji | 69 réussis sur 69 |
 | 15/12/2026 | Parcours complet de l'extension, automatisé dans Firefox 162 et Chromium 156, avant le changement de style | Conforme |
+| 15/12/2026 | Version 1.2.0 : tests automatisés | 74 réussis sur 74 |
+| 15/12/2026 | Version 1.2.0 : migration lancée deux fois sur une base existante | Conforme, aucune donnée perdue |
+| 15/12/2026 | Version 1.2.0 : manifeste contrôlé par `addons-linter` (Mozilla) | 0 erreur, 3 avertissements sans effet |
+| 15/12/2026 | Version 1.2.0 : raccourci déclaré, clic droit, traduction et pages dans Chromium 159 | Conforme |
+| 15/12/2026 | Version 1.2.0 : export CSV, écoute et suppression de compte, dans un navigateur simulé | Conforme |
 | À faire | Parcours à la main et mise en page dans Firefox et Edge | |

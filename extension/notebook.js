@@ -1,5 +1,7 @@
 import { renderAccount } from './account.js';
+import { toCsv } from './csv.js';
 import { deleteWord, listTags, listWords, updateWord } from './api.js';
+import { listenButton } from './speech.js';
 import { el, exampleList, japanese, onSubmit, originNotice, readingLine, readWordFields, wordFields } from './ui.js';
 
 const account = document.querySelector('#account');
@@ -49,7 +51,7 @@ function wordCard(word) {
     el('div', { className: 'word' },
       japanese('h2', word.written),
       edit, remove),
-    readingLine(word.written, [word.reading], [word.romaji]),
+    readingLine(word.written, [word.reading], [word.romaji], listenButton(word.reading)),
     el('p', { className: 'gloss', textContent: word.translation }),
     originNotice(word.translationOrigin),
     word.note && el('p', { className: 'note', textContent: word.note }),
@@ -92,5 +94,18 @@ filters.elements.q.addEventListener('input', () => {
   typingTimer = setTimeout(refreshWords, 250);
 });
 filters.elements.tag.addEventListener('change', refreshWords);
+
+// Exporte tout le classeur, même si un filtre est actif.
+document.querySelector('#export').addEventListener('click', async () => {
+  try {
+    const { words: list } = await listWords({});
+    const url = URL.createObjectURL(new Blob([toCsv(list)], { type: 'text/csv' }));
+    el('a', { href: url, download: 'classeur-kotoba.csv' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    if (error.status === 401) return refreshAccount();
+    summary.textContent = error.message;
+  }
+});
 
 refreshAccount();

@@ -1,5 +1,6 @@
 import { renderAccount } from './account.js';
 import { getExamples, getSession, saveWord, search } from './api.js';
+import { listenButton } from './speech.js';
 import { el, exampleList, japanese, onSubmit, originNotice, readingLine, readWordFields, wordFields } from './ui.js';
 
 const VISIBLE_RESULTS = 5;
@@ -51,7 +52,7 @@ function resultCard(result) {
     el('div', { className: 'word' },
       japanese('h2', written),
       save),
-    readingLine(written, readings, romaji),
+    readingLine(written, readings, romaji, listenButton(readings[0])),
     otherForms.length > 0 && el('p', { className: 'detail' }, 'Autres écritures : ', japanese('span', otherForms.join('、'))),
     originNotice(origin),
     el('ol', { className: 'senses' }, senses.map(senseItem)),
@@ -120,3 +121,11 @@ document.querySelector('#open-notebook').addEventListener('click', async () => {
 });
 
 refreshAccount();
+
+// Recherche demandée par un clic droit sur un texte, voir background.js.
+const requested = new URLSearchParams(window.location.search).get('q');
+if (requested) {
+  const form = document.querySelector('#search');
+  form.elements.q.value = requested;
+  form.requestSubmit();
+}

@@ -26,6 +26,9 @@ La recherche fonctionne sans compte.
 | TRAD-08 | Une recherche sans résultat renvoie une liste vide, pas une erreur. |
 | TRAD-09 | Une recherche en rōmaji trouve les mots dont c’est la lecture exacte : « neko » donne 猫. Le mot français exact passe en premier, puis les lectures en rōmaji, puis les débuts de texte français : « ame » donne « âme », puis 雨, puis « amener ». |
 | TRAD-10 | La fenêtre affiche d’abord 5 résultats. Un bouton affiche les suivants. |
+| TRAD-11 | `Alt+K` ouvre la fenêtre de traduction. Le raccourci est modifiable dans le navigateur. |
+| TRAD-12 | Un clic droit sur un texte sélectionné permet de le chercher dans Kotoba, dans la limite de 100 caractères. L’extension ne lit pas le contenu des pages. |
+| TRAD-13 | « Écouter » prononce la lecture d’un mot, dans la traduction et dans le classeur. Seule une voix japonaise installée sur le poste est utilisée. Sans elle, le bouton est masqué. |
 
 ### Rōmaji
 
@@ -81,6 +84,7 @@ La recherche fonctionne sans compte.
 | CLAS-08 | Supprimer un mot supprime aussi ses exemples et ses liens avec les étiquettes. |
 | CLAS-09 | Un utilisateur ne peut ni lire, ni modifier, ni supprimer un mot d'un autre utilisateur (404). |
 | CLAS-10 | Une étiquette qui n'est plus utilisée disparaît de la liste des étiquettes. |
+| CLAS-11 | Le classeur entier s’exporte en CSV, même si un filtre est actif. Un texte qu’Excel lirait comme une formule est neutralisé. Les exemples ne sont pas exportés. |
 
 Limites de saisie : traduction de 1 à 500 caractères, note jusqu'à 2 000, au plus 10 étiquettes de 1 à 30 caractères.
 
