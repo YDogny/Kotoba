@@ -9,33 +9,52 @@ L'extension fonctionne dans Firefox, Edge et Chrome. Elle s'appuie sur une API e
 
 ## Prérequis
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) démarré, avec au moins 2 Go de mémoire disponibles.
-- Firefox 128, Edge 123 ou Chrome 123, au minimum.
-- Une connexion Internet au premier lancement, puis pour les phrases d'exemple.
+À installer :
 
-Node.js n'est pas nécessaire : tout s'exécute dans Docker.
+- **[Docker Desktop](https://www.docker.com/products/docker-desktop/)**. Sous Windows, garder l'option WSL 2 proposée à l'installation et redémarrer si c'est demandé.
+- **Firefox 128, Edge 123 ou Chrome 123**, au minimum.
+
+À prévoir :
+
+- environ 3 Go d'espace disque, en plus de Docker Desktop, et 2 Go de mémoire disponibles ;
+- une connexion Internet au premier lancement, puis pour les phrases d'exemple.
+
+Node.js, Python et PostgreSQL ne sont pas à installer : tout s'exécute dans Docker. Git est facultatif.
 
 ## Lancer le projet
 
-Les commandes sont données pour PowerShell, depuis la racine du dépôt.
+Les commandes sont données pour PowerShell. Sous macOS ou Linux, remplacer `Copy-Item` par `cp` et `curl.exe` par `curl`.
 
-1. Créer la configuration :
+1. Ouvrir Docker Desktop et attendre qu'il indique que le moteur est démarré.
+
+2. Récupérer le projet :
+
+   - **avec Git :**
+
+     ```powershell
+     git clone https://github.com/YDogny/Kotoba.git
+     cd Kotoba
+     ```
+
+   - **sans Git :** télécharger le [fichier ZIP](https://github.com/YDogny/Kotoba/archive/refs/heads/main.zip), l'extraire, puis ouvrir un terminal dans le dossier qui contient `compose.yaml`.
+
+3. Créer la configuration :
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-2. Ouvrir `.env` et remplacer les deux mots de passe. Ce fichier n'est pas versionné.
+4. Ouvrir `.env` avec un éditeur de texte et remplacer les deux valeurs par des mots de passe de votre choix, en lettres et chiffres uniquement. Ils protègent la base : vous n'aurez pas à les saisir dans l'extension.
 
-3. Démarrer les services :
+5. Démarrer les services :
 
    ```powershell
    docker compose up -d --build
    ```
 
-   Le premier lancement importe le dictionnaire, ce qui prend quelques minutes. La commande rend la main quand la base est prête.
+   Le premier lancement télécharge les images et importe le dictionnaire. Sa durée dépend surtout de la connexion. La commande rend la main quand la base est prête.
 
-4. Vérifier que l'API répond `{"status":"ok"}` :
+6. Vérifier que l'API répond `{"status":"ok"}` :
 
    ```powershell
    curl.exe http://127.0.0.1:3210/health
@@ -107,6 +126,10 @@ Recharger ensuite l'extension dans le navigateur.
 
 | Problème | Solution |
 |---|---|
+| `docker` n'est pas reconnu | Installer Docker Desktop, puis ouvrir un nouveau terminal. |
+| Erreur de connexion au moteur Docker (`docker daemon`, `pipe`) | Ouvrir Docker Desktop et attendre la fin de son démarrage. |
+| Docker Desktop signale un problème de WSL ou de virtualisation | Lancer `wsl --install` dans un terminal administrateur et redémarrer. Si le problème persiste, activer la virtualisation dans le BIOS. |
+| « Copier .env.example vers .env » | Faire l'étape 3 depuis le dossier qui contient `compose.yaml`. |
 | « Le serveur Kotoba ne répond pas » | Vérifier les services avec `docker compose ps`, puis les journaux avec `docker compose logs api db`. |
 | Traduction indirecte indisponible | Attendre la fin du téléchargement, visible dans `docker compose logs translate`. |
 | Exemples longs à venir | Tatoeba met souvent plusieurs secondes à répondre. |

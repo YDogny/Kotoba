@@ -83,4 +83,5 @@ docker compose stop translate
 | 15/12/2026 | Version 1.2.1 : retrait de l'écoute, traduction et pages dans Chromium 159 | Conforme |
 | 15/12/2026 | Version 1.3.0 : connexion, recherche, filtre, modification, suppression et export depuis l'onglet « Classeur », dans un navigateur simulé | Conforme |
 | 15/12/2026 | Version 1.3.1 : ouverture et fermeture du compte depuis chaque onglet, dans un navigateur simulé | Conforme |
+| 15/12/2026 | ZIP de GitHub, sur le même poste : création de la base, import du dictionnaire, API et recherche (images déjà téléchargées, LibreTranslate non lancé) | Conforme |
 | À faire | Parcours à la main et mise en page dans Firefox et Edge | |
