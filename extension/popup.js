@@ -9,6 +9,7 @@ const account = document.querySelector('#account');
 const accountButton = document.querySelector('#toggle-account');
 const results = document.querySelector('#results');
 
+// Le compte prend la place de l'onglet affiché, qui revient tel quel à la fermeture (voir style.css).
 function showAccount(isVisible) {
   account.hidden = !isVisible;
   accountButton.setAttribute('aria-expanded', String(isVisible));
@@ -32,6 +33,7 @@ const tabs = document.querySelectorAll('[data-view]');
 
 // Passe de la traduction au classeur sans perdre les résultats affichés.
 function showView(name) {
+  showAccount(false);
   for (const tab of tabs) {
     const isCurrent = tab.dataset.view === name;
     document.getElementById(tab.dataset.view).hidden = !isCurrent;
