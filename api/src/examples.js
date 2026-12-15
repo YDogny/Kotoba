@@ -1,4 +1,4 @@
-const MAX_EXAMPLES = 5;
+export const MAX_EXAMPLES = 2;
 const MAX_CACHED_WORDS = 500;
 const TIMEOUT_MS = 15_000; // Tatoeba met souvent plusieurs secondes à répondre.
 

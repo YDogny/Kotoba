@@ -1,4 +1,5 @@
 import { labelPartsOfSpeech } from './partsOfSpeech.js';
+import { romajiToKana, toRomaji } from './romaji.js';
 import { isJapanese, normalize } from './text.js';
 
 const MAX_RESULTS = 20;
@@ -18,6 +19,19 @@ async function findByForm(pool, text) {
   return rows.map((row) => row.entry_id);
 }
 
+// Mots dont la lecture est exactement l'une des écritures en kana données.
+async function findByReading(pool, kana) {
+  if (kana.length === 0) return [];
+  const { rows } = await pool.query(
+    `SELECT entry_id, is_common, true AS is_exact, min(length(text)) AS length, min(position) AS position
+     FROM entry_forms JOIN entries ON entries.id = entry_id
+     WHERE text = ANY($1)
+     GROUP BY entry_id, is_common ${RANKING}`,
+    [kana, MAX_RESULTS],
+  );
+  return rows.map((row) => row.entry_id);
+}
+
 async function findByGloss(pool, text, lang) {
   const { rows } = await pool.query(
     `SELECT entries.id AS entry_id, is_common, bool_or(search_text = $1) AS is_exact, min(length(glosses.text)) AS length,
@@ -29,7 +43,16 @@ async function findByGloss(pool, text, lang) {
      GROUP BY entries.id ${RANKING}`,
     [normalize(text, lang), MAX_RESULTS, lang],
   );
-  return rows.map((row) => row.entry_id);
+  return rows;
+}
+
+// Le texte peut être du français ou du rōmaji : « ame » correspond à « âme » et à 雨.
+// Ordre : mot français exact, lecture japonaise exacte, puis débuts de texte français.
+async function findByLatinText(pool, text) {
+  const french = await findByGloss(pool, text, 'fr');
+  const ids = (isExact) => french.filter((row) => row.is_exact === isExact).map((row) => row.entry_id);
+  const japanese = await findByReading(pool, romajiToKana(text));
+  return [...new Set([...ids(true), ...japanese, ...ids(false)])].slice(0, MAX_RESULTS);
 }
 
 async function loadEntries(pool, ids) {
@@ -49,13 +72,15 @@ async function loadEntries(pool, ids) {
 
 function toResult({ id, is_common: isCommon, forms, senses }) {
   const [main, ...others] = forms;
+  const readings = forms.filter((form) => form.kind === 'kana').map((form) => form.text);
   const french = senses.filter((sense) => sense.lang === 'fr');
   return {
     id,
     isCommon,
     written: main.text,
     otherForms: others.filter((form) => form.kind === 'kanji').map((form) => form.text),
-    readings: forms.filter((form) => form.kind === 'kana').map((form) => form.text),
+    readings,
+    romaji: [...new Set(readings.map(toRomaji))],
     origin: french.length > 0 ? 'direct' : 'english',
     senses: (french.length > 0 ? french : senses).map(({ partsOfSpeech, glosses }) => ({
       partsOfSpeech: labelPartsOfSpeech(partsOfSpeech), glosses,
@@ -92,12 +117,12 @@ export async function search(pool, translateTexts, text) {
   const language = isJapanese(query) ? 'ja' : 'fr';
   const load = async (ids) => (await loadEntries(pool, ids)).map(toResult);
 
-  let results = await load(language === 'ja' ? await findByForm(pool, query) : await findByGloss(pool, query, 'fr'));
+  let results = await load(language === 'ja' ? await findByForm(pool, query) : await findByLatinText(pool, query));
   let pivot; // mot anglais utilisé comme intermédiaire
   try {
     if (language === 'fr' && results.length === 0) {
       [pivot] = await translate([query], 'fr', 'en');
-      results = await load(await findByGloss(pool, pivot, 'en'));
+      results = await load((await findByGloss(pool, pivot, 'en')).map((row) => row.entry_id));
     }
     results = await translateEnglishResults(results, translate);
     if (pivot) results = results.map((result) => ({ ...result, origin: 'indirect' }));

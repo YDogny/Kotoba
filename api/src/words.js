@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { withTransaction } from './db.js';
+import { MAX_EXAMPLES } from './examples.js';
+import { romajiToKana, toRomaji } from './romaji.js';
 import { HttpError, idParamSchema, idSchema, parse } from './validation.js';
 
 // PostgreSQL ne peut pas stocker le caractère nul dans un texte.
@@ -25,7 +27,7 @@ const createSchema = z.object({
     tatoebaId: idSchema,
     japanese: requiredText(1000, 'Exemple invalide.'),
     french: requiredText(1000, 'Exemple invalide.'),
-  }, 'Exemple invalide.'), 'Liste d’exemples invalide.').max(5, 'Un mot peut avoir au plus 5 exemples.').default([]),
+  }, 'Exemple invalide.'), 'Liste d’exemples invalide.').max(MAX_EXAMPLES, `Un mot peut avoir au plus ${MAX_EXAMPLES} exemples.`).default([]),
 });
 
 const updateSchema = z.strictObject(fields, 'Modification invalide.').partial()
@@ -47,19 +49,19 @@ async function findWords(db, userId, { id = null, q = '', tag = '' } = {}) {
              WHERE wt.saved_word_id = w.id ORDER BY t.name) AS tags,
        (SELECT coalesce(json_agg(json_build_object(
                  'tatoebaId', tatoeba_id, 'japanese', japanese, 'french', french) ORDER BY position), '[]')
-        FROM saved_examples WHERE saved_word_id = w.id) AS examples,
+        FROM saved_examples WHERE saved_word_id = w.id AND position < $6) AS examples,
        w.created_at AS "createdAt"
      FROM saved_words w
      WHERE w.user_id = $1
        AND ($2::int IS NULL OR w.id = $2)
        AND ($3 = '' OR strpos(lower(w.translation), lower($3)) > 0 OR strpos(lower(w.note), lower($3)) > 0
-            OR EXISTS (SELECT 1 FROM entry_forms WHERE entry_id = w.entry_id AND strpos(text, $3) > 0))
+            OR EXISTS (SELECT 1 FROM entry_forms WHERE entry_id = w.entry_id AND (strpos(text, $3) > 0 OR text ^@ ANY($5::text[]))))
        AND ($4 = '' OR EXISTS (SELECT 1 FROM saved_word_tags wt JOIN tags t ON t.id = wt.tag_id
                                WHERE wt.saved_word_id = w.id AND t.name = $4))
      ORDER BY w.created_at DESC, w.id DESC`,
-    [userId, id, q, tag],
+    [userId, id, q, tag, romajiToKana(q), MAX_EXAMPLES],
   );
-  return rows;
+  return rows.map((word) => ({ ...word, romaji: toRomaji(word.reading) }));
 }
 
 // Crée les étiquettes manquantes, puis les associe au mot.

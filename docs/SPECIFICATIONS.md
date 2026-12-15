@@ -16,14 +16,23 @@ La recherche fonctionne sans compte.
 
 | Id | Comportement attendu |
 |---|---|
-| TRAD-01 | Un texte contenant au moins un kana ou un kanji est traité comme du japonais. Tout autre texte est traité comme du français. |
-| TRAD-02 | Chaque résultat contient l'écriture principale, les autres écritures, les lectures en kana, la nature grammaticale et les significations. |
+| TRAD-01 | Un texte contenant au moins un kana ou un kanji est traité comme du japonais. Tout autre texte est traité comme du français, et comme du rōmaji s’il peut l’être (TRAD-09). |
+| TRAD-02 | Chaque résultat contient l'écriture principale, les autres écritures, les lectures en kana et en rōmaji, la nature grammaticale et les significations. |
 | TRAD-03 | Une recherche japonaise trouve un mot par son écriture en kanji ou par sa lecture en kana. |
 | TRAD-04 | Une recherche française ignore la casse, les accents et les espaces superflus : « ÉCOLE » et « ecole » donnent les mêmes résultats. |
 | TRAD-05 | Les correspondances exactes passent avant les correspondances de début de texte, puis les mots courants passent avant les mots rares. À égalité, un sens sans précision passe avant un sens précisé : « souris » avant « souris (d’ordinateur) ». |
 | TRAD-06 | Une recherche renvoie au plus 20 résultats. |
 | TRAD-07 | Une recherche vide ou de plus de 100 caractères est refusée (400). |
 | TRAD-08 | Une recherche sans résultat renvoie une liste vide, pas une erreur. |
+| TRAD-09 | Une recherche en rōmaji trouve les mots dont c’est la lecture exacte : « neko » donne 猫. Le mot français exact passe en premier, puis les lectures en rōmaji, puis les débuts de texte français : « ame » donne « âme », puis 雨, puis « amener ». |
+| TRAD-10 | La fenêtre affiche d’abord 5 résultats. Un bouton affiche les suivants. |
+
+### Rōmaji
+
+| Id | Comportement attendu |
+|---|---|
+| ROM-01 | Les lectures sont transcrites en Hepburn. Les voyelles longues suivent les kana (がっこう : « gakkou ») et seul ー devient un accent (コーヒー : « kōhī »). Les phrases d’exemple ne sont pas transcrites. |
+| ROM-02 | La saisie accepte le rōmaji affiché, ainsi que « tōkyō », « tôkyô » et « koohii ». La casse et les espaces sont ignorés. |
 
 ### Traduction indirecte
 
@@ -39,7 +48,7 @@ La recherche fonctionne sans compte.
 
 | Id | Comportement attendu |
 |---|---|
-| EX-01 | Les exemples associent une phrase japonaise à sa traduction française, avec au plus 5 exemples par mot. |
+| EX-01 | Les exemples associent une phrase japonaise à sa traduction française, avec au plus 2 exemples par mot. Ils sont repliés par défaut. |
 | EX-02 | Les traductions directes passent avant les traductions indirectes de Tatoeba. |
 | EX-04 | Les exemples d’un mot déjà consulté ne sont pas redemandés à Tatoeba, qui répond souvent en plusieurs secondes. Un échec n’est pas mémorisé. |
 | EX-03 | Si Tatoeba ne répond pas, la liste est vide et l'indisponibilité est signalée. Le résultat de la recherche reste affiché. |
@@ -63,7 +72,7 @@ La recherche fonctionne sans compte.
 | CLAS-02 | Cet enregistrement est atomique : si une seule écriture échoue, rien n'est conservé. |
 | CLAS-03 | Un mot ne peut figurer qu'une fois dans le classeur d'un utilisateur (409). |
 | CLAS-04 | La liste affiche d'abord les mots ajoutés le plus récemment. |
-| CLAS-05 | La recherche dans le classeur porte sur l'écriture, la lecture, la traduction et la note. |
+| CLAS-05 | La recherche dans le classeur porte sur l'écriture, la lecture, la traduction et la note. Le début d'une lecture peut aussi être saisi en rōmaji. |
 | CLAS-06 | La liste peut être filtrée par étiquette, en combinaison avec la recherche. |
 | CLAS-07 | La traduction, la note et les étiquettes sont modifiables. Une modification partielle laisse les autres champs intacts. |
 | CLAS-08 | Supprimer un mot supprime aussi ses exemples et ses liens avec les étiquettes. |
@@ -85,7 +94,9 @@ Limites de saisie : traduction de 1 à 500 caractères, note jusqu'à 2 000, au 
 
 ## Limites connues
 
-- La saisie en rōmaji (« neko ») n'est pas reconnue comme du japonais.
+- En rōmaji, il faut la lecture complète, voyelles longues comprises : « toukyou » ou « tōkyō », pas « tokyo ». Le classeur accepte le début du mot.
+- Un mot français absent du dictionnaire mais identique à un rōmaji est lu comme du japonais : « minou » donne 未納 (impayé).
+- Les lectures qui mêlent hiragana et katakana (サボる) ne se trouvent pas en rōmaji.
 - Les formes conjuguées (食べました) ne sont pas ramenées à leur forme du dictionnaire (食べる).
 - JMdict ne fournit pas de fréquence précise : à égalité, un mot moins usuel peut passer devant. « manger » affiche 召し上がる (soutenu) avant 食べる.
 - Le dictionnaire regroupe parfois plusieurs sens français en un seul.

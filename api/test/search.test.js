@@ -1,6 +1,6 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closeDatabase, count, resetDatabase, startApi } from './helpers.js';
+import { admin, closeDatabase, count, resetDatabase, startApi } from './helpers.js';
 
 let server;
 const search = (q) => server.request('GET', `/search?q=${encodeURIComponent(q)}`);
@@ -30,6 +30,7 @@ test('TRAD-02 : un résultat contient écritures, lectures, nature et significat
     written: '小猫',
     otherForms: ['子猫'],
     readings: ['こねこ'],
+    romaji: ['koneko'],
     origin: 'direct',
     senses: [{ partsOfSpeech: ['nom'], glosses: ['chaton'] }],
   }]);
@@ -44,6 +45,24 @@ test('TRAD-02 : un mot sans kanji est écrit en kana', async () => {
 test('TRAD-03 : un mot se trouve par son kanji ou par sa lecture', async () => {
   assert.deepEqual(ids(await search('学校')), [3]);
   assert.deepEqual(ids(await search('がっこう')), [3]);
+});
+
+test('TRAD-09 : un mot japonais se trouve par sa lecture exacte en rōmaji', async () => {
+  assert.deepEqual(ids(await search('neko')), [1]);
+  assert.deepEqual(ids(await search('Gakkou')), [3]);
+  assert.deepEqual(ids(await search('mausu')), [7]);
+});
+
+test('TRAD-09 : le mot français exact passe avant le rōmaji, qui passe avant les débuts de texte', async () => {
+  await admin.query("INSERT INTO entries VALUES (90, true), (91, true), (92, true)");
+  await admin.query(`INSERT INTO entry_forms VALUES
+    (90, 0, 'kana', 'あめ', false), (91, 0, 'kana', 'たましい', false), (92, 0, 'kana', 'もたらす', false)`);
+  await admin.query("INSERT INTO senses SELECT id, 0, 'fr', '{n}' FROM entries WHERE id >= 90");
+  await admin.query(`INSERT INTO glosses VALUES
+    (90, 0, 0, 'pluie', 'pluie'), (91, 0, 0, 'âme', 'ame'), (92, 0, 0, 'amener', 'amener')`);
+  const found = ids(await search('ame'));
+  await admin.query('DELETE FROM entries WHERE id >= 90');
+  assert.deepEqual(found, [91, 90, 92]);
 });
 
 test('TRAD-04 : casse, accents et espaces sont ignorés', async () => {

@@ -13,11 +13,11 @@ const fakeFetch = (data, calls = []) => async (url) => {
   return Response.json({ data });
 };
 
-test('EX-01 : au plus 5 exemples, phrase japonaise et traduction française', async () => {
+test('EX-01 : au plus 2 exemples, phrase japonaise et traduction française', async () => {
   const calls = [];
   const data = Array.from({ length: 8 }, (_, i) => sentence(i + 1, `猫${i}`, [translation(`Chat ${i}`, true)]));
   const examples = await createExampleFinder(fakeFetch(data, calls))('猫');
-  assert.equal(examples.length, 5);
+  assert.equal(examples.length, 2);
   assert.deepEqual(examples[0], { tatoebaId: 1, japanese: '猫0', french: 'Chat 0' });
   assert.equal(calls[0].searchParams.get('lang'), 'jpn');
   assert.equal(calls[0].searchParams.get('trans:lang'), 'fra');

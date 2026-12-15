@@ -47,7 +47,7 @@ test('CLAS-01 : un mot est enregistré avec toutes ses informations', async () =
   const { id, createdAt, ...word } = created.body;
   assert.ok(Number.isInteger(id));
   assert.ok(!Number.isNaN(Date.parse(createdAt)));
-  assert.deepEqual(word, { ...CAT, written: '猫', reading: 'ねこ' });
+  assert.deepEqual(word, { ...CAT, written: '猫', reading: 'ねこ', romaji: 'neko' });
   assert.deepEqual((await list(alice)).body.words, [created.body]);
 });
 
@@ -93,7 +93,7 @@ test('CLAS-04 : les mots les plus récents viennent en premier', async () => {
 
 test('CLAS-05 : la recherche porte sur écriture, lecture, traduction et note', async () => {
   for (const word of [CAT, SCHOOL]) await alice('POST', '/words', word);
-  for (const q of ['猫', 'ねこ', 'CHAT', 'manga']) {
+  for (const q of ['猫', 'ねこ', 'neko', 'ne', 'CHAT', 'manga']) {
     assert.deepEqual(written(await list(alice, { q })), ['猫'], q);
   }
   for (const q of ['%', '_', 'absent']) {
@@ -148,7 +148,7 @@ test('SEC-02 : les données invalides sont refusées et la base reste inchangée
     { entryId: '1' }, { entryId: 1.5 }, { entryId: 2 ** 40 }, { translation: '' }, { translation: '   ' },
     { translation: 'a'.repeat(501) }, { translationOrigin: 'magie' }, { note: 'a'.repeat(2001) }, { note: null },
     { tags: 'animaux' }, { tags: [''] }, { tags: ['a'.repeat(31)] }, { tags: Array.from({ length: 11 }, (_, i) => `t${i}`) },
-    { examples: [{ japanese: '猫' }] }, { examples: Array(6).fill(CAT.examples[0]) }, { note: 'a\u0000b' },
+    { examples: [{ japanese: '猫' }] }, { examples: Array(3).fill(CAT.examples[0]) }, { note: 'a\u0000b' },
   ]) {
     assert.equal((await alice('POST', '/words', { ...CAT, ...change })).status, 400, JSON.stringify(change).slice(0, 80));
   }
