@@ -39,7 +39,7 @@ function deletionPanel(onChange) {
     el('p', { textContent: 'Votre compte et tout votre classeur seront supprimés définitivement.' }),
     el('label', {}, el('span', { textContent: 'Mot de passe' }),
       el('input', { name: 'password', type: 'password', required: true, minLength: 8, maxLength: 128, autocomplete: 'current-password' })),
-    el('div', { className: 'actions' }, el('button', { textContent: 'Supprimer définitivement' })));
+    el('div', { className: 'actions' }, el('button', { className: 'danger', textContent: 'Supprimer définitivement' })));
   onSubmit(form, async ({ data }) => {
     await deleteAccount(data.get('password'));
     await onChange();

@@ -9,13 +9,14 @@
 <body class="popup">
   <header>
     <h1><span class="seal" lang="ja" aria-hidden="true">言</span>Kotoba <small id="version"></small></h1>
+    <button id="toggle-account" class="quiet" type="button" aria-expanded="false" aria-controls="account">Compte</button>
     <nav>
-      <button id="open-notebook" type="button">Classeur</button>
-      <button id="toggle-account" type="button" aria-expanded="false" aria-controls="account">Compte</button>
+      <button type="button" data-view="translate" aria-current="page">Traduire</button>
+      <button type="button" data-view="notebook">Classeur</button>
     </nav>
   </header>
   <section id="account" hidden></section>
-  <main>
+  <main id="translate">
     <form id="search" role="search">
       <div class="search-bar">
         <input name="q" type="search" placeholder="chat, 猫, neko…" aria-label="Mot français, japonais ou en rōmaji" required maxlength="100" autofocus autocomplete="off">
@@ -23,6 +24,23 @@
       </div>
     </form>
     <div id="results"></div>
+  </main>
+  <main id="notebook" hidden>
+    <div id="signed-out" class="empty" hidden>
+      <p>Retrouvez ici les mots que vous enregistrez.</p>
+      <button id="sign-in" class="primary" type="button">Se connecter</button>
+    </div>
+    <div id="content" hidden>
+      <form id="filters" class="search-bar" role="search">
+        <input name="q" type="search" placeholder="Rechercher un mot, une note…" aria-label="Rechercher dans le classeur" maxlength="100" autocomplete="off">
+        <select name="tag" aria-label="Filtrer par étiquette"></select>
+      </form>
+      <div class="toolbar">
+        <p id="summary" class="message" role="status"></p>
+        <button id="export" class="quiet" type="button">Exporter en CSV</button>
+      </div>
+      <div id="words"></div>
+    </div>
   </main>
   <footer>
     Dictionnaire <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noreferrer">JMdict (EDRDG)</a>,

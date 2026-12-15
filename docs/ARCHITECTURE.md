@@ -16,7 +16,7 @@ L'API, PostgreSQL et LibreTranslate tournent dans Docker Compose. Seule l'API es
 
 | Choix | Raison |
 |---|---|
-| Extension sans framework ni compilation | Deux écrans simples. Le dossier `extension/` se charge tel quel dans le navigateur. |
+| Extension sans framework ni compilation | Une fenêtre à deux onglets, traduction et classeur. Le dossier `extension/` se charge tel quel dans le navigateur. |
 | Un seul manifeste V3 | Le même dossier fonctionne dans Firefox, Edge et Chrome. Le script d'arrière-plan, qui gère seulement le clic droit, y est déclaré deux fois : `scripts` pour Firefox, `service_worker` pour Edge et Chrome. |
 | Le clic droit ouvre une petite fenêtre | Ouvrir le popup par programme ne fonctionne pas de la même façon dans tous les navigateurs. |
 | Express, `pg` et `zod` | Requêtes SQL paramétrées et lisibles, validation explicite, peu de dépendances. |

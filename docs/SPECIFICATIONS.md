@@ -84,6 +84,8 @@ La recherche fonctionne sans compte.
 | CLAS-09 | Un utilisateur ne peut ni lire, ni modifier, ni supprimer un mot d'un autre utilisateur (404). |
 | CLAS-10 | Une étiquette qui n'est plus utilisée disparaît de la liste des étiquettes. |
 | CLAS-11 | Le classeur entier s’exporte en CSV, même si un filtre est actif. Un texte qu’Excel lirait comme une formule est neutralisé. Les exemples ne sont pas exportés. |
+| CLAS-12 | Le classeur est un onglet de la fenêtre de l'extension. Passer d'un onglet à l'autre conserve les résultats de la traduction. |
+| CLAS-13 | Supprimer un mot demande une confirmation, affichée sous le mot. |
 
 Limites de saisie : traduction de 1 à 500 caractères, note jusqu'à 2 000, au plus 10 étiquettes de 1 à 30 caractères.
 

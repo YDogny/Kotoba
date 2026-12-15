@@ -1,27 +1,33 @@
-import { renderAccount } from './account.js';
+// Onglet « Classeur » de la fenêtre.
+
+import { deleteWord, getSession, listTags, listWords, updateWord } from './api.js';
 import { toCsv } from './csv.js';
-import { deleteWord, listTags, listWords, updateWord } from './api.js';
 import { el, exampleList, japanese, onSubmit, originNotice, readingLine, readWordFields, wordFields } from './ui.js';
 
-const account = document.querySelector('#account');
+const signedOut = document.querySelector('#signed-out');
 const content = document.querySelector('#content');
 const filters = document.querySelector('#filters');
+const exportButton = document.querySelector('#export');
 const summary = document.querySelector('#summary');
 const words = document.querySelector('#words');
 
-async function refreshAccount() {
-  const isSignedIn = await renderAccount(account, refreshAccount);
+let onSessionLost;
+
+export async function refreshNotebook() {
+  const isSignedIn = Boolean(await getSession());
+  signedOut.hidden = isSignedIn;
   content.hidden = !isSignedIn;
-  words.replaceChildren();
   if (isSignedIn) await refreshWords();
+  else words.replaceChildren();
 }
 
 async function refreshTags() {
   const { tags } = await listTags();
   const select = filters.elements.tag;
   const selected = tags.includes(select.value) ? select.value : '';
-  select.replaceChildren(new Option('Toutes', ''), ...tags.map((tag) => new Option(tag, tag)));
+  select.replaceChildren(new Option('Toutes les étiquettes', ''), ...tags.map((tag) => new Option(tag, tag)));
   select.value = selected;
+  select.hidden = tags.length === 0;
 }
 
 let lastRequest = 0;
@@ -35,17 +41,20 @@ async function refreshWords() {
     const { words: list } = await listWords({ q, tag });
     if (request !== lastRequest) return; // une recherche plus récente est en cours
     words.replaceChildren(...list.map(wordCard));
+    const isEmpty = list.length === 0 && !q && !tag;
+    filters.hidden = isEmpty;
+    exportButton.hidden = isEmpty;
     if (list.length > 0) summary.textContent = `${list.length} mot${list.length > 1 ? 's' : ''}`;
-    else summary.textContent = q || tag ? 'Aucun mot ne correspond.' : 'Votre classeur est vide. Enregistrez un mot depuis la fenêtre de traduction.';
+    else summary.textContent = q || tag ? 'Aucun mot ne correspond.' : 'Votre classeur est vide. Enregistrez un mot depuis l’onglet « Traduire ».';
   } catch (error) {
-    if (error.status === 401) return refreshAccount();
+    if (error.status === 401) return onSessionLost();
     summary.textContent = error.message;
   }
 }
 
 function wordCard(word) {
-  const edit = el('button', { type: 'button', textContent: 'Modifier' });
-  const remove = el('button', { type: 'button', textContent: 'Supprimer' });
+  const edit = el('button', { type: 'button', className: 'quiet', textContent: 'Modifier' });
+  const remove = el('button', { type: 'button', className: 'quiet', textContent: 'Supprimer' });
   const card = el('article', { className: 'card' },
     el('div', { className: 'word' },
       japanese('h2', word.written),
@@ -57,33 +66,41 @@ function wordCard(word) {
     word.tags.length > 0 && el('ul', { className: 'tags' }, word.tags.map((tag) => el('li', { textContent: tag }))),
     word.examples.length > 0 && el('details', {}, el('summary', { textContent: `Exemples (${word.examples.length})` }), exampleList(word.examples)));
 
-  edit.addEventListener('click', () => {
-    const form = el('form', { className: 'panel' }, wordFields(word),
+  // Ouvre un formulaire sous le mot. Les deux boutons sont bloqués jusqu'à sa fermeture.
+  const openPanel = (fields, submitButton, action) => {
+    const setOpen = (isOpen) => { edit.disabled = isOpen; remove.disabled = isOpen; };
+    const form = el('form', { className: 'panel' }, fields,
       el('div', { className: 'actions' },
-        el('button', { className: 'primary', textContent: 'Enregistrer' }),
-        el('button', { type: 'button', textContent: 'Annuler', onclick: () => { form.remove(); edit.disabled = false; } })));
+        submitButton,
+        el('button', { type: 'button', textContent: 'Annuler', onclick: () => { form.remove(); setOpen(false); } })));
     onSubmit(form, async ({ data }) => {
-      await updateWord(word.id, readWordFields(data));
+      await action(data);
       await refreshWords();
     });
-    edit.disabled = true;
+    setOpen(true);
     card.append(form);
-    form.querySelector('input').focus();
-  });
+    form.querySelector('input, button').focus();
+  };
 
-  remove.addEventListener('click', async () => {
-    if (!window.confirm(`Supprimer « ${word.written} » du classeur ?`)) return;
-    try {
-      await deleteWord(word.id);
-    } catch (error) {
-      if (error.status !== 404) { // 404 : déjà supprimé ailleurs
-        summary.textContent = error.message;
-        return;
-      }
-    }
-    await refreshWords();
-  });
+  edit.addEventListener('click', () => openPanel(
+    wordFields(word),
+    el('button', { className: 'primary', textContent: 'Enregistrer' }),
+    (data) => updateWord(word.id, readWordFields(data)),
+  ));
+
+  remove.addEventListener('click', () => openPanel(
+    el('p', { textContent: `Supprimer « ${word.written} » du classeur ?` }),
+    el('button', { className: 'danger', textContent: 'Supprimer' }),
+    () => deleteWord(word.id).catch((error) => {
+      if (error.status !== 404) throw error; // 404 : déjà supprimé ailleurs
+    }),
+  ));
   return card;
+}
+
+// onSessionLost est appelé quand le serveur refuse la session.
+export function setupNotebook(options) {
+  onSessionLost = options.onSessionLost;
 }
 
 filters.addEventListener('submit', (event) => event.preventDefault());
@@ -95,16 +112,14 @@ filters.elements.q.addEventListener('input', () => {
 filters.elements.tag.addEventListener('change', refreshWords);
 
 // Exporte tout le classeur, même si un filtre est actif.
-document.querySelector('#export').addEventListener('click', async () => {
+exportButton.addEventListener('click', async () => {
   try {
     const { words: list } = await listWords({});
     const url = URL.createObjectURL(new Blob([toCsv(list)], { type: 'text/csv' }));
     el('a', { href: url, download: 'classeur-kotoba.csv' }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (error) {
-    if (error.status === 401) return refreshAccount();
+    if (error.status === 401) return onSessionLost();
     summary.textContent = error.message;
   }
 });
-
-refreshAccount();

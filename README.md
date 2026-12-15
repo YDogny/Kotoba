@@ -64,6 +64,7 @@ Edge et Chrome peuvent signaler que `background.scripts` n'est pas pris en charg
 
 - **Raccourci :** `Alt+K` ouvre la fenêtre de traduction.
 - **Clic droit :** sélectionner un mot dans une page, puis « Traduire avec Kotoba ».
+- **Classeur :** il s'ouvre dans la même fenêtre, avec l'onglet « Classeur ».
 
 La traduction s'utilise sans compte. Pour enregistrer un mot, créez un compte depuis le bouton « Compte ».
 
