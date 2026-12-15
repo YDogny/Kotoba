@@ -2,7 +2,7 @@
 
 Extension de navigateur pour traduire des mots entre le français et le japonais, et garder ceux que l'on veut retenir dans un classeur personnel.
 
-- **Traduction :** écriture, lecture, significations et phrases d'exemple.
+- **Traduction :** écriture, lecture en kana et en rōmaji, significations et phrases d'exemple.
 - **Classeur :** enregistrement avec note et étiquettes, recherche, filtre, modification et suppression.
 
 L'extension fonctionne dans Firefox, Edge et Chrome. Elle s'appuie sur une API et une base PostgreSQL lancées sur votre machine.

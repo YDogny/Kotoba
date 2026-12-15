@@ -1,6 +1,8 @@
 import { renderAccount } from './account.js';
 import { getExamples, getSession, saveWord, search } from './api.js';
-import { el, exampleList, japanese, onSubmit, originNotice, readWordFields, wordFields } from './ui.js';
+import { el, exampleList, japanese, onSubmit, originNotice, readingLine, readWordFields, wordFields } from './ui.js';
+
+const VISIBLE_RESULTS = 5;
 
 const account = document.querySelector('#account');
 const accountButton = document.querySelector('#toggle-account');
@@ -17,12 +19,13 @@ async function refreshAccount() {
 }
 
 const senseItem = (sense) => el('li', {},
-  el('p', { className: 'gloss', textContent: sense.glosses.join(', ') }),
-  sense.english && el('p', { className: 'detail', textContent: `Anglais : ${sense.english.join(', ')}` }),
-  sense.partsOfSpeech.length > 0 && el('p', { className: 'detail', textContent: sense.partsOfSpeech.join(', ') }));
+  el('div', { className: 'sense' },
+    el('p', { className: 'gloss', textContent: sense.glosses.join(', ') }),
+    sense.partsOfSpeech.length > 0 && el('p', { className: 'detail', textContent: sense.partsOfSpeech.join(', ') })),
+  sense.english && el('p', { className: 'detail', textContent: `Anglais : ${sense.english.join(', ')}` }));
 
 function resultCard(result) {
-  const { id, written, readings, otherForms, origin, senses } = result;
+  const { id, written, readings, romaji, otherForms, origin, senses } = result;
 
   // Les exemples ne sont demandés qu'une fois, à l'ouverture ou à l'enregistrement.
   let pendingExamples;
@@ -47,8 +50,8 @@ function resultCard(result) {
   const card = el('article', { className: 'card' },
     el('div', { className: 'word' },
       japanese('h2', written),
-      readings.some((reading) => reading !== written) && japanese('p', readings.join('、'), 'reading'),
       save),
+    readingLine(written, readings, romaji),
     otherForms.length > 0 && el('p', { className: 'detail' }, 'Autres écritures : ', japanese('span', otherForms.join('、'))),
     originNotice(origin),
     el('ol', { className: 'senses' }, senses.map(senseItem)),
@@ -80,6 +83,20 @@ function resultCard(result) {
   return card;
 }
 
+// Affiche les premiers résultats, et les suivants à la demande.
+function showResults(list) {
+  const hidden = list.slice(VISIBLE_RESULTS);
+  results.replaceChildren(...list.slice(0, VISIBLE_RESULTS).map(resultCard));
+  if (hidden.length === 0) return;
+  const more = el('button', { type: 'button', className: 'more', textContent: `Voir plus (${hidden.length})` });
+  more.addEventListener('click', () => {
+    const cards = hidden.map(resultCard);
+    more.replaceWith(...cards);
+    cards[0].querySelector('button').focus(); // le bouton « Voir plus » a disparu
+  });
+  results.append(more);
+}
+
 function emptyMessage({ translationAvailable }) {
   return translationAvailable
     ? 'Aucun résultat. Essayez la forme du dictionnaire : « manger », 食べる.'
@@ -92,7 +109,7 @@ onSubmit(document.querySelector('#search'), async ({ data, show }) => {
   const response = await search(data.get('q'));
   show(response.pivot && response.results.length > 0 ? `Recherche passée par l’anglais : « ${response.pivot} ».` : '');
   if (response.results.length === 0) show(emptyMessage(response));
-  results.replaceChildren(...response.results.map(resultCard));
+  showResults(response.results);
 });
 
 accountButton.addEventListener('click', () => showAccount(account.hidden));

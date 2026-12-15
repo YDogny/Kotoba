@@ -1,6 +1,6 @@
 import { renderAccount } from './account.js';
 import { deleteWord, listTags, listWords, updateWord } from './api.js';
-import { el, exampleList, japanese, onSubmit, originNotice, readWordFields, wordFields } from './ui.js';
+import { el, exampleList, japanese, onSubmit, originNotice, readingLine, readWordFields, wordFields } from './ui.js';
 
 const account = document.querySelector('#account');
 const content = document.querySelector('#content');
@@ -48,8 +48,8 @@ function wordCard(word) {
   const card = el('article', { className: 'card' },
     el('div', { className: 'word' },
       japanese('h2', word.written),
-      word.reading !== word.written && japanese('p', word.reading, 'reading'),
       edit, remove),
+    readingLine(word.written, [word.reading], [word.romaji]),
     el('p', { className: 'gloss', textContent: word.translation }),
     originNotice(word.translationOrigin),
     word.note && el('p', { className: 'note', textContent: word.note }),

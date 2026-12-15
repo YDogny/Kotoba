@@ -9,6 +9,15 @@ export function el(tag, properties = {}, ...children) {
 
 export const japanese = (tag, text, className = '') => el(tag, { lang: 'ja', className, textContent: text });
 
+// Lecture en kana, omise si le mot s'écrit déjà ainsi, puis en rōmaji.
+export function readingLine(written, readings, romaji) {
+  const kana = readings.filter((reading) => reading !== written);
+  return el('p', { className: 'reading' },
+    kana.length > 0 && japanese('span', kana.join('、')),
+    kana.length > 0 && ' · ',
+    el('span', { lang: 'ja-Latn', className: 'romaji', textContent: romaji.join(', ') }));
+}
+
 // Exécute l'envoi d'un formulaire : bouton désactivé pendant l'attente, erreur affichée dans le formulaire.
 export function onSubmit(form, action) {
   const message = form.appendChild(el('p', { className: 'message', role: 'status' }));

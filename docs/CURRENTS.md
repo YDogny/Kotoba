@@ -15,19 +15,19 @@ Références :
 ## Reprise
 
 - Toutes les fonctionnalités prévues sont développées : traduction directe et indirecte, exemples, comptes et classeur.
+- Le 15 décembre, ajout du rōmaji (lectures et recherche), de l'affichage par 5 résultats et du style « papier et vermillon », avec 2 exemples par mot au lieu de 5. Un mot enregistré auparavant garde ses exemples en base, mais seuls les 2 premiers sont affichés.
 - Les tests automatisés et les contrôles du sujet sont conformes. Le détail est dans la [recette](RECETTE.md#résultats).
 - Node.js n'est pas installé sur le poste : toutes les commandes passent par Docker.
-- Aucun dépôt distant n'est configuré : les commits restent locaux.
+- Le dépôt distant est `origin`, sur GitHub.
 - Tatoeba répond en 3 à 6 secondes. Pour l'oral, consulter avant la démonstration les mots prévus : leurs exemples restent en mémoire tant que l'API tourne.
 
 ## TODO
 
-- [ ] Créer le dépôt distant et pousser les commits (propriétaire du projet).
 - [ ] Préparer la démonstration orale et relire le code : chacun doit pouvoir expliquer tous les choix.
 
 ## VALIDATIONS
 
-- [ ] Mise en page de la fenêtre de traduction et du classeur dans Firefox et Edge (propriétaire du projet).
+- [ ] Mise en page du nouveau style, en thèmes clair et sombre, pour la fenêtre de traduction et le classeur dans Firefox et Edge (propriétaire du projet).
 - [ ] Démarrage du projet par un autre groupe, sur sa machine, en suivant le README.
 
 ## BUGS
