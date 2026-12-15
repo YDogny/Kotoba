@@ -1,0 +1,154 @@
+# Architecture de Kotoba
+
+## Vue d'ensemble
+
+```mermaid
+flowchart LR
+    E["Extension<br/>(Firefox, Edge, Chrome)"] -->|HTTP + jeton de session| A["API<br/>Node.js, Express"]
+    A -->|compte kotoba_api| D[("PostgreSQL")]
+    A -->|anglais ↔ français| L["LibreTranslate"]
+    A -->|phrases d'exemple| T["API Tatoeba<br/>(Internet)"]
+```
+
+L'API, PostgreSQL et LibreTranslate tournent dans Docker Compose. Seule l'API est joignable depuis la machine, sur `127.0.0.1`.
+
+## Choix techniques
+
+| Choix | Raison |
+|---|---|
+| Extension sans framework ni compilation | Deux écrans simples. Le dossier `extension/` se charge tel quel dans le navigateur. |
+| Un seul manifeste V3, sans script d'arrière-plan | Le même dossier fonctionne dans Firefox, Edge et Chrome. |
+| Express, `pg` et `zod` | Requêtes SQL paramétrées et lisibles, validation explicite, peu de dépendances. |
+| Jeton de session opaque plutôt que JWT | Une déconnexion l'invalide immédiatement en base. |
+| Mots de passe hachés avec `scrypt` | Algorithme adapté aux mots de passe et fourni par Node.js. |
+| Dictionnaire importé en base | Recherche rapide, sans dépendre d'un site externe pendant l'utilisation. |
+| LibreTranslate auto-hébergé | Ni clé, ni quota, ni envoi des recherches à un service commercial. |
+
+## Modèle relationnel
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : ouvre
+    users ||--o{ saved_words : possede
+    users ||--o{ tags : cree
+    entries ||--|{ entry_forms : "s'ecrit"
+    entries ||--|{ senses : signifie
+    senses ||--|{ glosses : "se traduit"
+    entries ||--o{ saved_words : "est enregistre"
+    saved_words ||--o{ saved_examples : illustre
+    saved_words ||--o{ saved_word_tags : porte
+    tags ||--o{ saved_word_tags : classe
+
+    users {
+        bigint id PK
+        text email UK
+        text password_hash
+        timestamptz created_at
+    }
+    sessions {
+        bytea token_hash PK
+        bigint user_id FK
+        timestamptz expires_at
+    }
+    entries {
+        int id PK
+        boolean is_common
+    }
+    entry_forms {
+        int entry_id PK, FK
+        smallint position PK
+        text kind
+        text text
+    }
+    senses {
+        int entry_id PK, FK
+        smallint position PK
+        text lang
+        text_array parts_of_speech
+    }
+    glosses {
+        int entry_id PK, FK
+        smallint sense_position PK, FK
+        smallint position PK
+        text text
+        text search_text
+    }
+    saved_words {
+        bigint id PK
+        bigint user_id FK
+        int entry_id FK
+        text translation
+        text translation_origin
+        text note
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    saved_examples {
+        bigint saved_word_id PK, FK
+        smallint position PK
+        text japanese
+        text french
+        int tatoeba_id
+    }
+    tags {
+        bigint id PK
+        bigint user_id FK
+        text name
+    }
+    saved_word_tags {
+        bigint saved_word_id PK, FK
+        bigint tag_id PK, FK
+        bigint user_id FK
+    }
+```
+
+Le schéma SQL de référence est dans `db/init/`.
+
+### Intégrité
+
+- `saved_words` a une contrainte `UNIQUE (user_id, entry_id)` : un mot n'apparaît qu'une fois par classeur.
+- `saved_word_tags` porte `user_id` dans ses deux clés étrangères composées, vers `saved_words (id, user_id)` et `tags (id, user_id)`. PostgreSQL garantit ainsi que le mot et l'étiquette ont le même propriétaire, même si l'API contient une erreur.
+- Supprimer un utilisateur supprime son classeur. Supprimer une entrée du dictionnaire utilisée dans un classeur est refusé.
+
+### Transaction
+
+Enregistrer un mot écrit dans quatre tables : `saved_words`, `saved_examples`, `tags` et `saved_word_tags`. Ces écritures forment une seule action pour l'utilisateur. Sans transaction, un échec au troisième exemple laisserait une fiche incomplète, et un nouvel essai serait refusé comme doublon. Tout réussit donc ensemble, ou rien n'est conservé.
+
+### Comptes PostgreSQL
+
+| Compte | Usage | Droits |
+|---|---|---|
+| `postgres` | initialisation du conteneur | administrateur, jamais utilisé par l'API |
+| `kotoba_api` | API | lecture du dictionnaire, lecture et écriture des données utilisateur |
+
+## API
+
+Les échanges sont en JSON. La session est transmise dans l'en-tête `Authorization: Bearer <jeton>`. Une erreur a la forme `{ "error": "message" }`.
+
+| Route | Session | Rôle |
+|---|---|---|
+| `GET /health` | non | état de l'API et de la base |
+| `POST /auth/register` | non | créer un compte et ouvrir une session |
+| `POST /auth/login` | non | ouvrir une session |
+| `POST /auth/logout` | oui | fermer la session |
+| `GET /search?q=` | non | traduire un mot |
+| `GET /entries/:id/examples` | non | exemples d'un mot |
+| `GET /words?q=&tag=` | oui | lister, rechercher et filtrer |
+| `POST /words` | oui | enregistrer un mot |
+| `PATCH /words/:id` | oui | modifier la traduction, la note ou les étiquettes |
+| `DELETE /words/:id` | oui | supprimer un mot |
+| `GET /tags` | oui | lister les étiquettes utilisées |
+
+| Code | Cas |
+|---|---|
+| 400 | donnée invalide |
+| 401 | session absente ou expirée, identifiants incorrects |
+| 404 | ressource inexistante ou appartenant à un autre utilisateur |
+| 409 | mot déjà enregistré, adresse déjà utilisée |
+
+## Sources de données
+
+| Source | Contenu | Licence |
+|---|---|---|
+| [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified) | écritures, lectures, sens | CC BY-SA 4.0, EDRDG. Les traductions françaises relèvent du droit d'auteur de leurs contributeurs. |
+| [Tatoeba](https://tatoeba.org) | phrases d'exemple | CC BY 2.0 FR pour les phrases contrôlées |
