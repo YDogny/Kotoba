@@ -2,6 +2,8 @@
 
 Les fichiers de `db/data/` sont déjà prêts : cette procédure ne sert qu'à mettre le dictionnaire à jour.
 
+**Fréquence :** la [licence de l'EDRDG](https://www.edrdg.org/edrdg/licence.html) impose une mise à jour régulière. Tant que Kotoba est utilisé, refaire cette procédure une fois par mois.
+
 Version actuelle : jmdict-simplified `3.6.2+20261208010459`, JMdict du 7 décembre 2026.
 
 ## Mettre à jour les fichiers
@@ -24,4 +26,4 @@ L'import n'a lieu qu'à la création d'une base vide. Une base existante garde d
 - Elle place l'écriture principale en premier : le kanji, ou le kana pour les mots qui s'écrivent habituellement ainsi.
 - Elle calcule le texte de recherche avec la même fonction que l'API (`api/src/text.js`). Si cette fonction change, il faut régénérer les fichiers.
 
-Les licences sont indiquées dans [ARCHITECTURE.md](ARCHITECTURE.md#sources-de-données).
+Les licences sont décrites dans [db/data/LICENCE.md](../db/data/LICENCE.md).

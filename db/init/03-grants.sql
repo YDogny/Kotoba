@@ -6,7 +6,7 @@ GRANT USAGE ON SCHEMA public TO kotoba_api;
 
 GRANT SELECT ON entries, entry_forms, senses, glosses TO kotoba_api;
 
-GRANT SELECT, INSERT ON users TO kotoba_api;
+GRANT SELECT, INSERT, DELETE ON users TO kotoba_api;
 GRANT SELECT, INSERT, DELETE ON sessions TO kotoba_api;
 
 GRANT SELECT, INSERT, DELETE ON saved_words TO kotoba_api;

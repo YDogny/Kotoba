@@ -58,12 +58,14 @@ La recherche fonctionne sans compte.
 
 | Id | Comportement attendu |
 |---|---|
-| AUTH-01 | L'inscription demande une adresse e-mail valide et un mot de passe de 8 à 128 caractères. |
+| AUTH-01 | L'inscription demande une adresse e-mail valide et un mot de passe de 12 à 128 caractères. Les comptes plus anciens, avec 8 caractères ou plus, peuvent toujours se connecter. |
 | AUTH-02 | Deux comptes ne peuvent pas avoir la même adresse, même avec une casse différente (409). |
 | AUTH-03 | Le mot de passe et le jeton de session ne sont jamais stockés en clair. |
 | AUTH-04 | Un échec de connexion renvoie le même message que l'adresse existe ou non (401). |
 | AUTH-05 | Une session expire au bout de 7 jours. La déconnexion l'invalide immédiatement. |
 | AUTH-06 | Toutes les routes du classeur exigent une session valide (401). |
+| AUTH-07 | Un utilisateur peut supprimer son compte en confirmant son mot de passe (403 s’il est incorrect). Ses sessions et son classeur sont supprimés, pas ceux des autres. |
+| AUTH-08 | Après 10 échecs en 15 minutes pour une adresse, les essais suivants sont refusés (429) jusqu’à la fin de ce délai, même avec le bon mot de passe. La réponse est la même si l’adresse n’existe pas. |
 
 ## Classeur
 
@@ -93,8 +95,15 @@ Limites de saisie : traduction de 1 à 500 caractères, note jusqu'à 2 000, au 
 | SEC-05 | Les données survivent à la suppression et à la recréation du conteneur PostgreSQL. |
 | SEC-06 | Aucun secret n'est présent dans le dépôt ni dans l'extension. |
 
+## Mentions légales
+
+| Id | Comportement attendu |
+|---|---|
+| LEG-01 | Chaque écran cite JMdict et Tatoeba, et mène à la page « Sources et confidentialité » : licences, données enregistrées, durée et droits. |
+
 ## Limites connues
 
+- Le blocage des mots de passe est en mémoire : il est levé si l'API redémarre.
 - En rōmaji, il faut la lecture complète, voyelles longues comprises : « toukyou » ou « tōkyō », pas « tokyo ». Le classeur accepte le début du mot.
 - Un mot français absent du dictionnaire mais identique à un rōmaji est lu comme du japonais : « minou » donne 未納 (impayé).
 - Les lectures qui mêlent hiragana et katakana (サボる) ne se trouvent pas en rōmaji.

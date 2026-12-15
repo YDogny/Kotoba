@@ -117,6 +117,14 @@ Recharger ensuite l'extension dans le navigateur.
 
 Documentation : [spécifications](docs/SPECIFICATIONS.md), [architecture et modèle relationnel](docs/ARCHITECTURE.md), [dictionnaire](docs/DICTIONNAIRE.md), [état du projet](docs/CURRENTS.md).
 
+## Droits et licences
+
+**Code :** © 2026, les auteurs de Kotoba. Tous droits réservés. Le dépôt est public pour être consulté, sans autorisation de réutiliser le code.
+
+**Dictionnaire :** les données gardent leurs propres licences, décrites dans [db/data/LICENCE.md](db/data/LICENCE.md). Les traductions françaises de JMdict ne sont pas couvertes par sa licence libre : il faut l'accord de leurs auteurs pour les redistribuer.
+
+Le détail des sources et de l'usage des données personnelles est dans la page « Sources et confidentialité » de l'extension.
+
 ## Crédits
 
 Dictionnaire [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), propriété de l'[Electronic Dictionary Research and Development Group](https://www.edrdg.org/), utilisé selon [sa licence](https://www.edrdg.org/edrdg/licence.html). Phrases d'exemple de [Tatoeba](https://tatoeba.org). Traductions indirectes par [LibreTranslate](https://libretranslate.com).

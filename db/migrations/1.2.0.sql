@@ -2,3 +2,6 @@
 
 ALTER TABLE saved_examples ADD COLUMN IF NOT EXISTS japanese_author text;
 ALTER TABLE saved_examples ADD COLUMN IF NOT EXISTS french_author text;
+
+-- Suppression de compte.
+GRANT DELETE ON users TO kotoba_api;

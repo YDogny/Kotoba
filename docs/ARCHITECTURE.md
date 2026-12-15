@@ -87,7 +87,9 @@ erDiagram
         int saved_word_id PK, FK
         smallint position PK
         text japanese
+        text japanese_author
         text french
+        text french_author
         int tatoeba_id
     }
     tags {
@@ -108,7 +110,7 @@ Le schéma SQL de référence est dans `db/init/`.
 
 - `saved_words` a une contrainte `UNIQUE (user_id, entry_id)` : un mot n'apparaît qu'une fois par classeur.
 - `saved_word_tags` porte `user_id` dans ses deux clés étrangères composées, vers `saved_words (id, user_id)` et `tags (id, user_id)`. PostgreSQL garantit ainsi que le mot et l'étiquette ont le même propriétaire, même si l'API contient une erreur.
-- Supprimer un utilisateur supprime son classeur. Supprimer une entrée du dictionnaire utilisée dans un classeur est refusé.
+- Supprimer un utilisateur supprime ses sessions et son classeur. Supprimer une entrée du dictionnaire utilisée dans un classeur est refusé.
 
 ### Transaction
 
@@ -131,6 +133,7 @@ Les échanges sont en JSON. La session est transmise dans l'en-tête `Authorizat
 | `POST /auth/register` | non | créer un compte et ouvrir une session |
 | `POST /auth/login` | non | ouvrir une session |
 | `POST /auth/logout` | oui | fermer la session |
+| `DELETE /auth/account` | oui | supprimer le compte et son classeur, avec le mot de passe |
 | `GET /search?q=` | non | traduire un mot |
 | `GET /entries/:id/examples` | non | exemples d'un mot |
 | `GET /words?q=&tag=` | oui | lister, rechercher et filtrer |
@@ -143,12 +146,15 @@ Les échanges sont en JSON. La session est transmise dans l'en-tête `Authorizat
 |---|---|
 | 400 | donnée invalide |
 | 401 | session absente ou expirée, identifiants incorrects |
+| 403 | mot de passe incorrect pour supprimer le compte |
 | 404 | ressource inexistante ou appartenant à un autre utilisateur |
 | 409 | mot déjà enregistré, adresse déjà utilisée |
+| 429 | trop d'essais de mot de passe |
 
 ## Sources de données
 
 | Source | Contenu | Licence |
 |---|---|---|
-| [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified) | écritures, lectures, sens | CC BY-SA 4.0, EDRDG. Les traductions françaises relèvent du droit d'auteur de leurs contributeurs. |
-| [Tatoeba](https://tatoeba.org) | phrases d'exemple | CC BY 2.0 FR pour les phrases contrôlées |
+| [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified) | écritures, lectures, sens | CC BY-SA 4.0, EDRDG, sauf les traductions françaises. Voir [LICENCE.md](../db/data/LICENCE.md). |
+| [Tatoeba](https://tatoeba.org) | phrases d'exemple | CC BY 2.0 FR ou CC0 1.0. Les auteurs sont cités. |
+| [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) | traductions indirectes | AGPL-3.0, image officielle non modifiée |

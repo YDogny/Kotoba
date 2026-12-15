@@ -53,6 +53,11 @@ export async function openSession(action, credentials) {
   await chrome.storage.local.set({ session });
 }
 
+export async function deleteAccount(password) {
+  await request('DELETE', '/auth/account', { password });
+  await chrome.storage.local.remove('session');
+}
+
 export async function closeSession() {
   try {
     await request('POST', '/auth/logout');

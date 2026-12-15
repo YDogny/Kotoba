@@ -83,6 +83,11 @@ textarea { resize: vertical; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 0; list-style: none; }
 .tags li { border: 1px solid var(--border); border-radius: 4px; padding: 0 8px; font-size: .85rem; }
 
+.legal h2 { margin-top: 28px; font-size: 1.15rem; color: var(--accent); }
+.legal h3 { margin: 16px 0 4px; font-size: 1rem; }
+.legal p + p, .legal ul + p { margin-top: 8px; }
+.legal ul { padding-left: 1.4em; }
+
 details { margin-top: 10px; }
 summary { width: fit-content; color: var(--muted); cursor: pointer; }
 summary:hover { color: var(--accent); }
