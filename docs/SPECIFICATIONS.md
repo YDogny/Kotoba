@@ -28,7 +28,6 @@ La recherche fonctionne sans compte.
 | TRAD-10 | La fenêtre affiche d’abord 5 résultats. Un bouton affiche les suivants. |
 | TRAD-11 | `Alt+K` ouvre la fenêtre de traduction. Le raccourci est modifiable dans le navigateur. |
 | TRAD-12 | Un clic droit sur un texte sélectionné permet de le chercher dans Kotoba, dans la limite de 100 caractères. L’extension ne lit pas le contenu des pages. |
-| TRAD-13 | « Écouter » prononce la lecture d’un mot, dans la traduction et dans le classeur. Seule une voix japonaise installée sur le poste est utilisée. Sans elle, le bouton est masqué. |
 
 ### Rōmaji
 

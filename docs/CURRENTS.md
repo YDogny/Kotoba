@@ -16,7 +16,7 @@ Références :
 
 - Toutes les fonctionnalités prévues sont développées : traduction directe et indirecte, exemples, comptes et classeur.
 - Le 15 décembre, ajout du rōmaji (lectures et recherche), de l'affichage par 5 résultats et du style « papier et vermillon », avec 2 exemples par mot au lieu de 5. Un mot enregistré auparavant garde ses exemples en base, mais seuls les 2 premiers sont affichés.
-- Le 15 décembre, version 1.2.0 : auteurs des exemples, page « Sources et confidentialité », suppression de compte, blocage des essais de mot de passe, `Alt+K`, clic droit, écoute et export CSV.
+- Le 15 décembre, version 1.2.0 : auteurs des exemples, page « Sources et confidentialité », suppression de compte, blocage des essais de mot de passe, `Alt+K`, clic droit et export CSV. La version 1.2.1 retire l'écoute des mots, qui demandait une voix japonaise installée sur le poste.
 - **Réserve légale :** le dépôt public contient les traductions françaises de JMdict, sans l'accord de leurs auteurs. Le propriétaire du projet a choisi de le laisser public et de le signaler, voir [LICENCE.md](../db/data/LICENCE.md).
 - Les tests automatisés et les contrôles du sujet sont conformes. Le détail est dans la [recette](RECETTE.md#résultats).
 - Node.js n'est pas installé sur le poste : toutes les commandes passent par Docker.
@@ -29,7 +29,7 @@ Références :
 
 ## VALIDATIONS
 
-- [ ] Version 1.2.0, dans Firefox et Edge : `Alt+K`, clic droit sur un mot, son du bouton « Écouter » et ouverture du CSV dans Excel (propriétaire du projet).
+- [ ] Version 1.2.1, dans Firefox et Edge : `Alt+K`, clic droit sur un mot et ouverture du CSV dans Excel (propriétaire du projet).
 - [ ] Mise en page du nouveau style, en thèmes clair et sombre, pour la fenêtre de traduction, le classeur et la page « Sources et confidentialité » dans Firefox et Edge (propriétaire du projet).
 - [ ] Démarrage du projet par un autre groupe, sur sa machine, en suivant le README.
 

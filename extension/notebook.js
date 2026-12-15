@@ -1,7 +1,6 @@
 import { renderAccount } from './account.js';
 import { toCsv } from './csv.js';
 import { deleteWord, listTags, listWords, updateWord } from './api.js';
-import { listenButton } from './speech.js';
 import { el, exampleList, japanese, onSubmit, originNotice, readingLine, readWordFields, wordFields } from './ui.js';
 
 const account = document.querySelector('#account');
@@ -51,7 +50,7 @@ function wordCard(word) {
     el('div', { className: 'word' },
       japanese('h2', word.written),
       edit, remove),
-    readingLine(word.written, [word.reading], [word.romaji], listenButton(word.reading)),
+    readingLine(word.written, [word.reading], [word.romaji]),
     el('p', { className: 'gloss', textContent: word.translation }),
     originNotice(word.translationOrigin),
     word.note && el('p', { className: 'note', textContent: word.note }),

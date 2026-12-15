@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kotoba",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Traduire des mots entre le français et le japonais, et les garder dans un classeur personnel.",
   "icons": {
     "48": "icons/icon-48.png",

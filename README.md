@@ -64,7 +64,6 @@ Edge et Chrome peuvent signaler que `background.scripts` n'est pas pris en charg
 
 - **Raccourci :** `Alt+K` ouvre la fenêtre de traduction.
 - **Clic droit :** sélectionner un mot dans une page, puis « Traduire avec Kotoba ».
-- **Écouter :** le bouton n'apparaît que si une voix japonaise est installée. Dans Windows : Paramètres > Heure et langue > Voix > Ajouter des voix > Japonais, puis redémarrer le navigateur.
 
 La traduction s'utilise sans compte. Pour enregistrer un mot, créez un compte depuis le bouton « Compte ».
 
