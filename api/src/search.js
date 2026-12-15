@@ -2,6 +2,7 @@ import { labelPartsOfSpeech } from './partsOfSpeech.js';
 import { isJapanese, normalize } from './text.js';
 
 const MAX_RESULTS = 20;
+const MAX_TRANSLATED_SENSES = 3;
 
 // Ordre commun : correspondance exacte, mot courant, texte le plus court, sens le plus important.
 const RANKING = 'ORDER BY is_exact DESC, is_common DESC, length, position, entry_id LIMIT $2';
@@ -62,11 +63,50 @@ function toResult({ id, is_common: isCommon, forms, senses }) {
   };
 }
 
-export async function search(pool, text) {
+// Traduit en français les résultats qui n'ont que des sens anglais. Pour rester rapide,
+// seule la première traduction de chacun des premiers sens est demandée au service.
+async function translateEnglishResults(results, translate) {
+  const pending = results.filter((result) => result.origin === 'english');
+  if (pending.length === 0) return results;
+
+  const firstGloss = (sense) => sense.glosses[0].replace(/\([^)]*\)/g, '').trim() || sense.glosses[0];
+  const keptSenses = (result) => result.senses.slice(0, MAX_TRANSLATED_SENSES);
+  const texts = [...new Set(pending.flatMap(keptSenses).map(firstGloss))];
+  const translated = await translate(texts, 'en', 'fr');
+  const french = new Map(texts.map((text, index) => [text, translated[index]]));
+
+  return results.map((result) => (result.origin !== 'english' ? result : {
+    ...result,
+    origin: 'indirect',
+    senses: keptSenses(result).map((sense) => ({
+      ...sense, glosses: [french.get(firstGloss(sense))], english: sense.glosses,
+    })),
+  }));
+}
+
+class TranslationUnavailable extends Error {}
+
+export async function search(pool, translateTexts, text) {
+  const translate = (...args) => translateTexts(...args).catch((error) => { throw new TranslationUnavailable(error.message); });
   const query = text.normalize('NFKC').trim();
   const language = isJapanese(query) ? 'ja' : 'fr';
-  const ids = language === 'ja' ? await findByForm(pool, query) : await findByGloss(pool, query, 'fr');
-  return { language, results: (await loadEntries(pool, ids)).map(toResult) };
+  const load = async (ids) => (await loadEntries(pool, ids)).map(toResult);
+
+  let results = await load(language === 'ja' ? await findByForm(pool, query) : await findByGloss(pool, query, 'fr'));
+  let pivot; // mot anglais utilisé comme intermédiaire
+  try {
+    if (language === 'fr' && results.length === 0) {
+      [pivot] = await translate([query], 'fr', 'en');
+      results = await load(await findByGloss(pool, pivot, 'en'));
+    }
+    results = await translateEnglishResults(results, translate);
+    if (pivot) results = results.map((result) => ({ ...result, origin: 'indirect' }));
+    return { language, pivot, translationAvailable: true, results };
+  } catch (error) {
+    if (!(error instanceof TranslationUnavailable)) throw error;
+    console.error('Traduction indirecte indisponible :', error.message);
+    return { language, pivot, translationAvailable: false, results };
+  }
 }
 
 // Écriture principale d'un mot, ou undefined s'il n'existe pas.

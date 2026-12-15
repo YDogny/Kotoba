@@ -11,7 +11,7 @@ const searchSchema = z.object({
 });
 
 // Les services externes sont passés en paramètre pour pouvoir être simulés dans les tests.
-export function createApp({ pool, findExamples }) {
+export function createApp({ pool, translate, findExamples }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '50kb' }));
@@ -23,7 +23,7 @@ export function createApp({ pool, findExamples }) {
 
   app.get('/search', async (req, res) => {
     const { q } = parse(searchSchema, req.query);
-    res.json(await search(pool, q));
+    res.json(await search(pool, translate, q));
   });
 
   app.get('/entries/:id/examples', async (req, res) => {

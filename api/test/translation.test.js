@@ -94,3 +94,11 @@ test('IND-05 : une réponse en erreur ou incomplète est traitée comme une pann
     await assert.rejects(createTranslator('http://translate:5000', async () => response())(['cat'], 'en', 'fr'));
   }
 });
+
+test('IND-05 : un délai dépassé est traité comme une panne', async () => {
+  const slowServer = await startApi({ translate: async () => { throw new DOMException('trop long', 'TimeoutError'); } });
+  const { status, body } = await search(slowServer, 'インターネット');
+  await slowServer.close();
+  assert.equal(status, 200);
+  assert.equal(body.translationAvailable, false);
+});
