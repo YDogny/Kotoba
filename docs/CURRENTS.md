@@ -9,34 +9,27 @@ Références :
 - [Présentation et installation](../README.md)
 - [Spécifications](SPECIFICATIONS.md)
 - [Architecture et modèle de données](ARCHITECTURE.md)
+- [Dictionnaire](DICTIONNAIRE.md)
+- [Recette](RECETTE.md)
 
 ## Reprise
 
-- Les spécifications et l'architecture sont rédigées. Le développement commence.
-- Décisions prises : extension sans framework pour Firefox et Edge/Chrome, API Express, comptes utilisateurs, JMdict comme dictionnaire, Tatoeba pour les exemples, LibreTranslate pour les traductions indirectes.
+- Toutes les fonctionnalités prévues sont développées : traduction directe et indirecte, exemples, comptes et classeur.
+- Les tests automatisés et les contrôles du sujet sont conformes. Le détail est dans la [recette](RECETTE.md#résultats).
 - Node.js n'est pas installé sur le poste : toutes les commandes passent par Docker.
 - Aucun dépôt distant n'est configuré : les commits restent locaux.
+- Tatoeba répond en 3 à 6 secondes. Pour l'oral, consulter avant la démonstration les mots prévus : leurs exemples restent en mémoire tant que l'API tourne.
 
 ## TODO
 
-- [ ] Mettre en place Docker Compose, le schéma, les droits et `/health`, puis vérifier que l'extension joint l'API dans Firefox et Edge.
-- [ ] Préparer et importer le dictionnaire, puis développer la recherche directe et les exemples.
-- [ ] Développer les comptes et le classeur, dont l'enregistrement transactionnel.
-- [ ] Développer la traduction indirecte et ses replis.
-- [ ] Rédiger le README et consigner la recette du sujet.
-- [ ] Préparer la démonstration orale.
-
-Les tests de chaque étape sont écrits à partir des spécifications avant le code.
-
-En cas de retard, réduire dans cet ordre : traduction indirecte français → japonais, toute la traduction indirecte, filtre par étiquette.
+- [ ] Créer le dépôt distant et pousser les commits (propriétaire du projet).
+- [ ] Préparer la démonstration orale et relire le code : chacun doit pouvoir expliquer tous les choix.
 
 ## VALIDATIONS
 
-- [ ] Mise en page dans Firefox et Edge (propriétaire du projet).
-- [ ] Démarrage depuis un clone vierge en suivant uniquement le README.
-- [ ] Contrôles du sujet : persistance, droits PostgreSQL, sécurité de l'API, contraintes, transaction.
-- [ ] Taille de l'image LibreTranslate et qualité des traductions de mots isolés.
+- [ ] Mise en page de la fenêtre de traduction et du classeur dans Firefox et Edge (propriétaire du projet).
+- [ ] Démarrage du projet par un autre groupe, sur sa machine, en suivant le README.
 
 ## BUGS
 
-Aucun bug identifié.
+Aucun bug connu. Les limites assumées sont listées dans les [spécifications](SPECIFICATIONS.md#limites-connues).

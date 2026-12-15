@@ -87,5 +87,6 @@ Limites de saisie : traduction de 1 à 500 caractères, note jusqu'à 2 000, au 
 
 - La saisie en rōmaji (« neko ») n'est pas reconnue comme du japonais.
 - Les formes conjuguées (食べました) ne sont pas ramenées à leur forme du dictionnaire (食べる).
+- JMdict ne fournit pas de fréquence précise : à égalité, un mot moins usuel peut passer devant. « manger » affiche 召し上がる (soutenu) avant 食べる.
 - Le dictionnaire regroupe parfois plusieurs sens français en un seul.
 - Une traduction indirecte porte sur des mots isolés : elle peut se tromper de sens.

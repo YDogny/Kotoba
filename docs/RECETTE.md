@@ -70,3 +70,8 @@ docker compose stop translate
 
 | Date | Contrôle | Résultat |
 |---|---|---|
+| 15/12/2026 | Clone vierge, commandes du README | Conforme |
+| 15/12/2026 | Contrôles 1 à 6, au niveau de l'API et de PostgreSQL | Conformes |
+| 15/12/2026 | Tests automatisés | 62 réussis sur 62 |
+| 15/12/2026 | Parcours complet de l'extension, automatisé dans Firefox 162 et Chromium 156 | Conforme |
+| À faire | Parcours à la main et mise en page dans Firefox et Edge | |

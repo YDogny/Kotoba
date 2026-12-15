@@ -40,14 +40,14 @@ erDiagram
     tags ||--o{ saved_word_tags : classe
 
     users {
-        bigint id PK
+        int id PK
         text email UK
         text password_hash
         timestamptz created_at
     }
     sessions {
         bytea token_hash PK
-        bigint user_id FK
+        int user_id FK
         timestamptz expires_at
     }
     entries {
@@ -74,8 +74,8 @@ erDiagram
         text search_text
     }
     saved_words {
-        bigint id PK
-        bigint user_id FK
+        int id PK
+        int user_id FK
         int entry_id FK
         text translation
         text translation_origin
@@ -84,21 +84,21 @@ erDiagram
         timestamptz updated_at
     }
     saved_examples {
-        bigint saved_word_id PK, FK
+        int saved_word_id PK, FK
         smallint position PK
         text japanese
         text french
         int tatoeba_id
     }
     tags {
-        bigint id PK
-        bigint user_id FK
+        int id PK
+        int user_id FK
         text name
     }
     saved_word_tags {
-        bigint saved_word_id PK, FK
-        bigint tag_id PK, FK
-        bigint user_id FK
+        int saved_word_id PK, FK
+        int tag_id PK, FK
+        int user_id FK
     }
 ```
 
