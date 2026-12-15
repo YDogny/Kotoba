@@ -1,7 +1,9 @@
 import express from 'express';
 import { z } from 'zod';
+import { authRouter, requireSession } from './auth.js';
 import { findWrittenForm, search } from './search.js';
 import { HttpError, idParamSchema, parse } from './validation.js';
+import { findTags, wordsRouter } from './words.js';
 
 const searchSchema = z.object({
   q: z.string('Indiquez un mot à chercher.').trim()
@@ -33,6 +35,12 @@ export function createApp({ pool, findExamples }) {
       console.error('Exemples indisponibles :', error.message);
       res.json({ available: false, examples: [] });
     }
+  });
+
+  app.use('/auth', authRouter(pool));
+  app.use('/words', requireSession(pool), wordsRouter(pool));
+  app.get('/tags', requireSession(pool), async (req, res) => {
+    res.json({ tags: await findTags(pool, req.userId) });
   });
 
   app.use((req, res) => res.status(404).json({ error: 'Adresse inconnue.' }));

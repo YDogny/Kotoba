@@ -161,7 +161,8 @@ test('SEC-02 : les données invalides sont refusées et la base reste inchangée
 
 test('SEC-03 : une injection SQL est enregistrée comme du texte', async () => {
   const note = "'); DELETE FROM saved_words; --";
-  await alice('POST', '/words', { ...CAT, note, tags: [note] });
+  const created = await alice('POST', '/words', { ...CAT, note, tags: ["'; DROP TABLE tags; --"] });
+  assert.equal(created.status, 201);
   await list(alice, { q: "' OR 1=1 --", tag: "' OR 1=1 --" });
   const { words } = (await list(alice)).body;
   assert.equal(words.length, 1);
