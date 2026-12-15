@@ -1,0 +1,82 @@
+name: kotoba
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: kotoba
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copier .env.example vers .env}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Copier .env.example vers .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/data:/dictionary:ro
+    healthcheck:
+      # Passe par le réseau : pendant l'initialisation, PostgreSQL n'écoute que sur un socket local.
+      test: pg_isready -h 127.0.0.1 -U postgres -d kotoba
+      interval: 3s
+      retries: 100
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    environment:
+      PGHOST: db
+      PGDATABASE: kotoba
+      PGUSER: kotoba_api
+      PGPASSWORD: ${API_DB_PASSWORD}
+      TRANSLATE_URL: http://translate:5000
+    ports:
+      - 127.0.0.1:3210:3210
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Traduction anglais ↔ français. L'API fonctionne aussi quand ce service est arrêté.
+  translate:
+    image: libretranslate/libretranslate:v1.11.0
+    environment:
+      LT_LOAD_ONLY: en,fr
+      LT_DISABLE_WEB_UI: "true"
+    volumes:
+      - translate-models:/home/libretranslate/.local
+    restart: unless-stopped
+
+  # Tests : base distincte, en mémoire, sans le dictionnaire complet.
+  db-test:
+    profiles: [test]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: kotoba_test
+      POSTGRES_PASSWORD: test-admin
+      API_DB_PASSWORD: test-api
+    tmpfs: /var/lib/postgresql/data
+    volumes:
+      - ./db/init/01-role.sh:/docker-entrypoint-initdb.d/01-role.sh:ro
+      - ./db/init/02-schema.sql:/docker-entrypoint-initdb.d/02-schema.sql:ro
+      - ./db/init/03-grants.sql:/docker-entrypoint-initdb.d/03-grants.sql:ro
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d kotoba_test
+      interval: 1s
+      retries: 60
+
+  tests:
+    profiles: [test]
+    build: ./api
+    command: npm test
+    environment:
+      PGHOST: db-test
+      PGDATABASE: kotoba_test
+      POSTGRES_PASSWORD: test-admin
+      API_DB_PASSWORD: test-api
+    volumes:
+      - ./api/src:/app/src:ro
+      - ./api/test:/app/test:ro
+    depends_on:
+      db-test:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  translate-models:
