@@ -90,7 +90,7 @@ summary:hover { color: var(--accent); }
 .examples { padding: 0; list-style: none; }
 .examples li { margin-top: 8px; border-left: 2px solid var(--border); padding-left: 10px; }
 .examples [lang="ja"] { font-size: 1.05rem; }
-.examples a { color: var(--muted); font-size: .8rem; }
+.credit, .credit a { color: var(--muted); font-size: .8rem; }
 
 .message { margin-top: 8px; color: var(--muted); }
 .message:empty { display: none; }

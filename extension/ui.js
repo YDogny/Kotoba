@@ -63,8 +63,15 @@ export const ORIGIN_LABELS = {
 export const originNotice = (origin) => ORIGIN_LABELS[origin]
   && el('p', { className: 'origin', textContent: ORIGIN_LABELS[origin] });
 
-export const exampleList = (examples) => el('ul', { className: 'examples' }, examples.map((example) => el('li', {},
-  japanese('p', example.japanese),
-  el('p', {}, example.french, ' ', el('a', {
-    href: `https://tatoeba.org/fr/sentences/show/${example.tatoebaId}`, target: '_blank', rel: 'noreferrer', textContent: 'source',
-  })))));
+// La licence des phrases de Tatoeba impose de citer leurs auteurs.
+function exampleItem({ tatoebaId, japanese: sentence, japaneseAuthor, french, frenchAuthor }) {
+  const authors = [...new Set([japaneseAuthor, frenchAuthor].filter(Boolean))];
+  return el('li', {},
+    japanese('p', sentence),
+    el('p', { textContent: french }),
+    el('p', { className: 'credit' }, authors.length > 0 && `Par ${authors.join(' et ')} · `, el('a', {
+      href: `https://tatoeba.org/fr/sentences/show/${tatoebaId}`, target: '_blank', rel: 'noreferrer', textContent: 'Tatoeba',
+    })));
+}
+
+export const exampleList = (examples) => el('ul', { className: 'examples' }, examples.map(exampleItem));

@@ -6,8 +6,8 @@ import { closeDatabase, resetDatabase, startApi } from './helpers.js';
 before(resetDatabase);
 after(closeDatabase);
 
-const translation = (text, isDirect, extra) => ({ text, is_direct: isDirect, is_unapproved: false, lang: 'fra', ...extra });
-const sentence = (id, text, translations, extra) => ({ id, text, is_unapproved: false, translations, ...extra });
+const translation = (text, isDirect, extra) => ({ text, is_direct: isDirect, is_unapproved: false, lang: 'fra', license: 'CC BY 2.0 FR', owner: 'Rovo', ...extra });
+const sentence = (id, text, translations, extra) => ({ id, text, is_unapproved: false, license: 'CC BY 2.0 FR', owner: 'moxy', translations, ...extra });
 const fakeFetch = (data, calls = []) => async (url) => {
   calls.push(new URL(url));
   return Response.json({ data });
@@ -18,7 +18,9 @@ test('EX-01 : au plus 2 exemples, phrase japonaise et traduction française', as
   const data = Array.from({ length: 8 }, (_, i) => sentence(i + 1, `猫${i}`, [translation(`Chat ${i}`, true)]));
   const examples = await createExampleFinder(fakeFetch(data, calls))('猫');
   assert.equal(examples.length, 2);
-  assert.deepEqual(examples[0], { tatoebaId: 1, japanese: '猫0', french: 'Chat 0' });
+  assert.deepEqual(examples[0], {
+    tatoebaId: 1, japanese: '猫0', japaneseAuthor: 'moxy', french: 'Chat 0', frenchAuthor: 'Rovo',
+  });
   assert.equal(calls[0].searchParams.get('lang'), 'jpn');
   assert.equal(calls[0].searchParams.get('trans:lang'), 'fra');
   assert.match(calls[0].searchParams.get('q'), /猫/);
@@ -40,6 +42,15 @@ test('EX-01 : les phrases non approuvées ou sans traduction sont écartées', a
     sentence(4, 'D猫', [translation('ok', true)]),
   ]))('猫');
   assert.deepEqual(examples.map((example) => example.tatoebaId), [4]);
+});
+
+test('EX-05 : une licence non réutilisable est écartée, un auteur inconnu est accepté', async () => {
+  const examples = await createExampleFinder(fakeFetch([
+    sentence(1, 'A猫', [translation('x', true)], { license: 'PROBLEM' }),
+    sentence(2, 'B猫', [translation('x', true, { license: 'PROBLEM' })]),
+    sentence(3, 'C猫', [translation('ok', true, { license: 'CC0 1.0' })], { owner: null }),
+  ]))('猫');
+  assert.deepEqual(examples, [{ tatoebaId: 3, japanese: 'C猫', japaneseAuthor: null, french: 'ok', frenchAuthor: 'Rovo' }]);
 });
 
 test('EX-01 : la route cherche les exemples de l’écriture principale', async () => {

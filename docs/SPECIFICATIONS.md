@@ -49,6 +49,7 @@ La recherche fonctionne sans compte.
 | Id | Comportement attendu |
 |---|---|
 | EX-01 | Les exemples associent une phrase japonaise à sa traduction française, avec au plus 2 exemples par mot. Ils sont repliés par défaut. |
+| EX-05 | Chaque exemple cite les auteurs de la phrase et de sa traduction, quand Tatoeba les indique. Seules les phrases sous licence CC BY 2.0 FR ou CC0 1.0 sont retenues. |
 | EX-02 | Les traductions directes passent avant les traductions indirectes de Tatoeba. |
 | EX-04 | Les exemples d’un mot déjà consulté ne sont pas redemandés à Tatoeba, qui répond souvent en plusieurs secondes. Un échec n’est pas mémorisé. |
 | EX-03 | Si Tatoeba ne répond pas, la liste est vide et l'indisponibilité est signalée. Le résultat de la recherche reste affiché. |
@@ -68,7 +69,7 @@ La recherche fonctionne sans compte.
 
 | Id | Comportement attendu |
 |---|---|
-| CLAS-01 | Enregistrer un mot conserve sa traduction, l'origine de celle-ci, une note facultative, des étiquettes et les exemples affichés. |
+| CLAS-01 | Enregistrer un mot conserve sa traduction, l'origine de celle-ci, une note facultative, des étiquettes et les exemples affichés, avec leurs auteurs. |
 | CLAS-02 | Cet enregistrement est atomique : si une seule écriture échoue, rien n'est conservé. |
 | CLAS-03 | Un mot ne peut figurer qu'une fois dans le classeur d'un utilisateur (409). |
 | CLAS-04 | La liste affiche d'abord les mots ajoutés le plus récemment. |

@@ -1,6 +1,9 @@
 export const MAX_EXAMPLES = 2;
+const REUSABLE_LICENSES = ['CC BY 2.0 FR', 'CC0 1.0'];
 const MAX_CACHED_WORDS = 500;
 const TIMEOUT_MS = 15_000; // Tatoeba met souvent plusieurs secondes à répondre.
+
+const isUsable = (sentence) => !sentence.is_unapproved && REUSABLE_LICENSES.includes(sentence.license);
 
 async function fetchExamples(fetch, word) {
   const url = new URL('https://api.tatoeba.org/v1/sentences');
@@ -11,8 +14,8 @@ async function fetchExamples(fetch, word) {
   if (!response.ok) throw new Error(`Tatoeba a répondu ${response.status}`);
 
   const { data } = await response.json();
-  const candidates = data.filter((sentence) => !sentence.is_unapproved).flatMap((sentence) => {
-    const translations = sentence.translations.filter(({ lang, is_unapproved }) => lang === 'fra' && !is_unapproved);
+  const candidates = data.filter(isUsable).flatMap((sentence) => {
+    const translations = sentence.translations.filter((translation) => translation.lang === 'fra' && isUsable(translation));
     const translation = translations.find(({ is_direct }) => is_direct) ?? translations[0];
     return translation ? [{ sentence, translation }] : [];
   });
@@ -21,7 +24,11 @@ async function fetchExamples(fetch, word) {
     .sort((a, b) => Number(b.translation.is_direct) - Number(a.translation.is_direct))
     .slice(0, MAX_EXAMPLES)
     .map(({ sentence, translation }) => ({
-      tatoebaId: sentence.id, japanese: sentence.text, french: translation.text,
+      tatoebaId: sentence.id,
+      japanese: sentence.text,
+      japaneseAuthor: sentence.owner ?? null, // null : phrase sans auteur connu
+      french: translation.text,
+      frenchAuthor: translation.owner ?? null,
     }));
 }
 

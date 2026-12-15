@@ -9,6 +9,8 @@ import { HttpError, idParamSchema, idSchema, parse } from './validation.js';
 const text = (max, message) => z.string(message).trim().max(max, message).refine((value) => !value.includes('\0'), message);
 const requiredText = (max, message) => text(max, message).min(1, message);
 
+const author = requiredText(100, 'Auteur d’exemple invalide.').nullable().default(null);
+
 const fields = {
   translation: requiredText(500, 'La traduction doit contenir de 1 à 500 caractères.'),
   note: text(2000, 'La note est limitée à 2 000 caractères.'),
@@ -26,7 +28,9 @@ const createSchema = z.object({
   examples: z.array(z.object({
     tatoebaId: idSchema,
     japanese: requiredText(1000, 'Exemple invalide.'),
+    japaneseAuthor: author,
     french: requiredText(1000, 'Exemple invalide.'),
+    frenchAuthor: author,
   }, 'Exemple invalide.'), 'Liste d’exemples invalide.').max(MAX_EXAMPLES, `Un mot peut avoir au plus ${MAX_EXAMPLES} exemples.`).default([]),
 });
 
@@ -48,7 +52,8 @@ async function findWords(db, userId, { id = null, q = '', tag = '' } = {}) {
        ARRAY(SELECT t.name FROM saved_word_tags wt JOIN tags t ON t.id = wt.tag_id
              WHERE wt.saved_word_id = w.id ORDER BY t.name) AS tags,
        (SELECT coalesce(json_agg(json_build_object(
-                 'tatoebaId', tatoeba_id, 'japanese', japanese, 'french', french) ORDER BY position), '[]')
+                 'tatoebaId', tatoeba_id, 'japanese', japanese, 'japaneseAuthor', japanese_author,
+                 'french', french, 'frenchAuthor', french_author) ORDER BY position), '[]')
         FROM saved_examples WHERE saved_word_id = w.id AND position < $6) AS examples,
        w.created_at AS "createdAt"
      FROM saved_words w
@@ -88,8 +93,9 @@ export function createWord(pool, userId, word) {
     );
     for (const [position, example] of word.examples.entries()) {
       await client.query(
-        'INSERT INTO saved_examples (saved_word_id, position, japanese, french, tatoeba_id) VALUES ($1, $2, $3, $4, $5)',
-        [id, position, example.japanese, example.french, example.tatoebaId],
+        `INSERT INTO saved_examples (saved_word_id, position, japanese, japanese_author, french, french_author, tatoeba_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [id, position, example.japanese, example.japaneseAuthor, example.french, example.frenchAuthor, example.tatoebaId],
       );
     }
     await attachTags(client, userId, id, word.tags);

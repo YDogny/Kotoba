@@ -10,8 +10,8 @@ const CAT = {
   note: 'Vu dans un manga',
   tags: ['animaux', 'facile'],
   examples: [
-    { tatoebaId: 10, japanese: '猫だ', french: 'Un chat.' },
-    { tatoebaId: 11, japanese: '猫が好き', french: 'J’aime les chats.' },
+    { tatoebaId: 10, japanese: '猫だ', japaneseAuthor: 'moxy', french: 'Un chat.', frenchAuthor: 'Rovo' },
+    { tatoebaId: 11, japanese: '猫が好き', japaneseAuthor: null, french: 'J’aime les chats.', frenchAuthor: null },
   ],
 };
 const SCHOOL = { entryId: 3, translation: 'école', translationOrigin: 'direct', tags: ['facile'] };

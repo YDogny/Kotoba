@@ -83,6 +83,18 @@ Les contrôles manuels du sujet sont dans [docs/RECETTE.md](docs/RECETTE.md).
 
 Les mots de passe de `.env` et les scripts de `db/init/` ne sont pris en compte qu'à la création de la base. Pour les changer ensuite, il faut réinitialiser.
 
+## Mettre à jour une installation existante
+
+À faire une fois si la base a été créée avant la version 1.2.0. Les comptes et les classeurs sont conservés.
+
+```powershell
+docker compose up -d db
+docker compose exec db sh -c "psql -U postgres kotoba -v ON_ERROR_STOP=1 -f /migrations/1.2.0.sql"
+docker compose up -d --build
+```
+
+Recharger ensuite l'extension dans le navigateur.
+
 ## En cas de problème
 
 | Problème | Solution |

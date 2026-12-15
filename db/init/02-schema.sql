@@ -77,7 +77,9 @@ CREATE TABLE saved_examples (
   saved_word_id integer  NOT NULL REFERENCES saved_words ON DELETE CASCADE,
   position      smallint NOT NULL,
   japanese      text     NOT NULL,
+  japanese_author text,             -- NULL : auteur inconnu
   french        text     NOT NULL,
+  french_author text,
   tatoeba_id    integer  NOT NULL,
   PRIMARY KEY (saved_word_id, position),
   CONSTRAINT saved_examples_japanese_check CHECK (japanese <> ''),
