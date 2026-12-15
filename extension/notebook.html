@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classeur – Kotoba</title>
+  <link rel="icon" href="icons/icon-48.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="notebook.js"></script>
+</head>
+<body class="notebook">
+  <header>
+    <h1>Mon classeur</h1>
+  </header>
+  <section id="account"></section>
+  <main id="content" hidden>
+    <form id="filters" class="filters" role="search">
+      <label><span>Rechercher</span><input name="q" type="search" maxlength="100" autocomplete="off"></label>
+      <label><span>Étiquette</span><select name="tag"></select></label>
+    </form>
+    <p id="summary" class="message" role="status"></p>
+    <div id="words"></div>
+  </main>
+  <footer>
+    Dictionnaire <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noreferrer">JMdict (EDRDG)</a>,
+    exemples <a href="https://tatoeba.org" target="_blank" rel="noreferrer">Tatoeba</a>
+  </footer>
+</body>
+</html>

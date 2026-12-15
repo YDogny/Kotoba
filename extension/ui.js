@@ -1,0 +1,61 @@
+// Petits outils d'affichage partagés par la fenêtre de traduction et le classeur.
+
+// Crée un élément. Les textes sont insérés comme du texte, jamais comme du HTML.
+export function el(tag, properties = {}, ...children) {
+  const element = Object.assign(document.createElement(tag), properties);
+  element.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
+  return element;
+}
+
+export const japanese = (tag, text, className = '') => el(tag, { lang: 'ja', className, textContent: text });
+
+// Exécute l'envoi d'un formulaire : bouton désactivé pendant l'attente, erreur affichée dans le formulaire.
+export function onSubmit(form, action) {
+  const message = form.appendChild(el('p', { className: 'message', role: 'status' }));
+  const show = (text, isError = false) => {
+    message.textContent = text;
+    message.classList.toggle('error', isError);
+  };
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const buttons = form.querySelectorAll('button');
+    buttons.forEach((button) => { button.disabled = true; });
+    show('');
+    try {
+      await action({ data: new FormData(form), submitter: event.submitter, show });
+    } catch (error) {
+      show(error.message, true);
+    } finally {
+      buttons.forEach((button) => { button.disabled = false; });
+    }
+  });
+}
+
+const field = (label, input) => el('label', {}, el('span', { textContent: label }), input);
+
+export const parseTags = (text) => text.split(',').map((tag) => tag.trim()).filter(Boolean);
+
+// Champs communs à l'enregistrement et à la modification d'un mot.
+export const wordFields = ({ translation, note = '', tags = [] }) => [
+  field('Traduction', el('input', { name: 'translation', value: translation, required: true, maxLength: 500 })),
+  field('Note', el('textarea', { name: 'note', value: note, rows: 2, maxLength: 2000 })),
+  field('Étiquettes, séparées par des virgules', el('input', { name: 'tags', value: tags.join(', ') })),
+];
+
+export const readWordFields = (data) => ({
+  translation: data.get('translation'), note: data.get('note'), tags: parseTags(data.get('tags')),
+});
+
+export const ORIGIN_LABELS = {
+  indirect: 'Traduction indirecte (via l’anglais)',
+  english: 'Sens en anglais : traduction française indisponible',
+};
+
+export const originNotice = (origin) => ORIGIN_LABELS[origin]
+  && el('p', { className: 'origin', textContent: ORIGIN_LABELS[origin] });
+
+export const exampleList = (examples) => el('ul', { className: 'examples' }, examples.map((example) => el('li', {},
+  japanese('p', example.japanese),
+  el('p', {}, example.french, ' ', el('a', {
+    href: `https://tatoeba.org/fr/sentences/show/${example.tatoebaId}`, target: '_blank', rel: 'noreferrer', textContent: 'source',
+  })))));

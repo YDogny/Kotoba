@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Kotoba</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+  <header>
+    <h1>Kotoba</h1>
+    <nav>
+      <button id="open-notebook" type="button">Classeur</button>
+      <button id="toggle-account" type="button" aria-expanded="false" aria-controls="account">Compte</button>
+    </nav>
+  </header>
+  <section id="account" hidden></section>
+  <main>
+    <form id="search" role="search">
+      <div class="search-bar">
+        <input name="q" type="search" placeholder="chat, 猫, ねこ…" aria-label="Mot français ou japonais" required maxlength="100" autofocus autocomplete="off">
+        <button class="primary">Traduire</button>
+      </div>
+    </form>
+    <div id="results"></div>
+  </main>
+  <footer>
+    Dictionnaire <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noreferrer">JMdict (EDRDG)</a>,
+    exemples <a href="https://tatoeba.org" target="_blank" rel="noreferrer">Tatoeba</a>
+  </footer>
+</body>
+</html>
