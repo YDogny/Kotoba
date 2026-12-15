@@ -20,7 +20,7 @@ La recherche fonctionne sans compte.
 | TRAD-02 | Chaque résultat contient l'écriture principale, les autres écritures, les lectures en kana, la nature grammaticale et les significations. |
 | TRAD-03 | Une recherche japonaise trouve un mot par son écriture en kanji ou par sa lecture en kana. |
 | TRAD-04 | Une recherche française ignore la casse, les accents et les espaces superflus : « ÉCOLE » et « ecole » donnent les mêmes résultats. |
-| TRAD-05 | Les correspondances exactes passent avant les correspondances de début de texte, puis les mots courants passent avant les mots rares. |
+| TRAD-05 | Les correspondances exactes passent avant les correspondances de début de texte, puis les mots courants passent avant les mots rares. À égalité, un sens sans précision passe avant un sens précisé : « souris » avant « souris (d’ordinateur) ». |
 | TRAD-06 | Une recherche renvoie au plus 20 résultats. |
 | TRAD-07 | Une recherche vide ou de plus de 100 caractères est refusée (400). |
 | TRAD-08 | Une recherche sans résultat renvoie une liste vide, pas une erreur. |
@@ -41,6 +41,7 @@ La recherche fonctionne sans compte.
 |---|---|
 | EX-01 | Les exemples associent une phrase japonaise à sa traduction française, avec au plus 5 exemples par mot. |
 | EX-02 | Les traductions directes passent avant les traductions indirectes de Tatoeba. |
+| EX-04 | Les exemples d’un mot déjà consulté ne sont pas redemandés à Tatoeba, qui répond souvent en plusieurs secondes. Un échec n’est pas mémorisé. |
 | EX-03 | Si Tatoeba ne répond pas, la liste est vide et l'indisponibilité est signalée. Le résultat de la recherche reste affiché. |
 
 ## Comptes

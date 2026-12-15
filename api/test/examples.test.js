@@ -63,3 +63,14 @@ test('EX-03 : une panne de Tatoeba est signalée sans erreur', async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(response.body, { available: false, examples: [] });
 });
+
+test('EX-04 : un succès est mémorisé, pas un échec', async () => {
+  let calls = 0;
+  const findExamples = createExampleFinder(async () => {
+    calls += 1;
+    return calls === 1 ? new Response('', { status: 503 }) : Response.json({ data: [sentence(1, '猫だ', [translation('Un chat.', true)])] });
+  });
+  await assert.rejects(findExamples('猫'));
+  assert.deepEqual(await findExamples('猫'), await findExamples('猫'));
+  assert.equal(calls, 2);
+});

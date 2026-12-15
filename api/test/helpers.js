@@ -34,6 +34,14 @@ const ENTRIES = [
     id: 6, common: false, forms: [['kana', 'にゃんこ']],
     senses: [{ lang: 'fr', pos: ['n'], glosses: ['chat'] }],
   },
+  {
+    id: 7, common: true, forms: [['kana', 'マウス']],
+    senses: [{ lang: 'fr', pos: ['n'], glosses: ['souris (d’ordinateur)'] }],
+  },
+  {
+    id: 8, common: true, forms: [['kanji', '鼠'], ['kana', 'ねずみ']],
+    senses: [{ lang: 'fr', pos: ['n'], glosses: ['souris'] }],
+  },
 ];
 
 export async function resetDatabase() {

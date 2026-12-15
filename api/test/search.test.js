@@ -59,6 +59,10 @@ test('TRAD-05 : exact, puis courant, puis début de texte', async () => {
   assert.deepEqual(found.slice(2).sort(), [2, 5]);
 });
 
+test('TRAD-05 : un sens sans précision passe en premier', async () => {
+  assert.deepEqual(ids(await search('souris')), [8, 7]);
+});
+
 test('TRAD-07 : une recherche vide ou trop longue est refusée', async () => {
   for (const path of ['/search', '/search?q=', '/search?q=%20%20', `/search?q=${'a'.repeat(101)}`, '/search?q=a&q=b']) {
     assert.equal((await server.request('GET', path)).status, 400, path);
@@ -66,10 +70,11 @@ test('TRAD-07 : une recherche vide ou trop longue est refusée', async () => {
 });
 
 test('SEC-03 : une injection SQL est traitée comme du texte', async () => {
+  const entriesBefore = await count('entries');
   for (const query of ["'; DROP TABLE entries; --", "chat' OR '1'='1", '%', '_hat', 'ch\\at']) {
     const response = await search(query);
     assert.equal(response.status, 200, query);
     assert.deepEqual(response.body.results, [], query);
   }
-  assert.equal(await count('entries'), 6);
+  assert.equal(await count('entries'), entriesBefore);
 });
