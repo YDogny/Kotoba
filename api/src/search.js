@@ -1,0 +1,76 @@
+import { labelPartsOfSpeech } from './partsOfSpeech.js';
+import { isJapanese, normalize } from './text.js';
+
+const MAX_RESULTS = 20;
+
+// Ordre commun : correspondance exacte, mot courant, texte le plus court, sens le plus important.
+const RANKING = 'ORDER BY is_exact DESC, is_common DESC, length, position, entry_id LIMIT $2';
+
+async function findByForm(pool, text) {
+  const { rows } = await pool.query(
+    `SELECT entry_id, is_common, bool_or(text = $1) AS is_exact, min(length(text)) AS length, min(position) AS position
+     FROM entry_forms JOIN entries ON entries.id = entry_id
+     WHERE text ^@ $1
+     GROUP BY entry_id, is_common ${RANKING}`,
+    [text, MAX_RESULTS],
+  );
+  return rows.map((row) => row.entry_id);
+}
+
+async function findByGloss(pool, text, lang) {
+  const { rows } = await pool.query(
+    `SELECT entries.id AS entry_id, is_common, bool_or(search_text = $1) AS is_exact, min(length(glosses.text)) AS length,
+       min(sense_position * 100 + glosses.position) AS position
+     FROM glosses
+     JOIN senses ON senses.entry_id = glosses.entry_id AND senses.position = sense_position
+     JOIN entries ON entries.id = glosses.entry_id
+     WHERE search_text ^@ $1 AND lang = $3
+     GROUP BY entries.id ${RANKING}`,
+    [normalize(text, lang), MAX_RESULTS, lang],
+  );
+  return rows.map((row) => row.entry_id);
+}
+
+async function loadEntries(pool, ids) {
+  const { rows } = await pool.query(
+    `SELECT id, is_common,
+       (SELECT json_agg(json_build_object('kind', kind, 'text', text) ORDER BY position)
+        FROM entry_forms WHERE entry_id = id AND NOT is_search_only) AS forms,
+       (SELECT json_agg(json_build_object('lang', lang, 'partsOfSpeech', parts_of_speech, 'glosses',
+          (SELECT json_agg(text ORDER BY glosses.position) FROM glosses
+           WHERE glosses.entry_id = id AND sense_position = senses.position)) ORDER BY senses.position)
+        FROM senses WHERE senses.entry_id = id) AS senses
+     FROM entries WHERE id = ANY($1) ORDER BY array_position($1, id)`,
+    [ids],
+  );
+  return rows;
+}
+
+function toResult({ id, is_common: isCommon, forms, senses }) {
+  const [main, ...others] = forms;
+  const french = senses.filter((sense) => sense.lang === 'fr');
+  return {
+    id,
+    isCommon,
+    written: main.text,
+    otherForms: others.filter((form) => form.kind === 'kanji').map((form) => form.text),
+    readings: forms.filter((form) => form.kind === 'kana').map((form) => form.text),
+    origin: french.length > 0 ? 'direct' : 'english',
+    senses: (french.length > 0 ? french : senses).map(({ partsOfSpeech, glosses }) => ({
+      partsOfSpeech: labelPartsOfSpeech(partsOfSpeech), glosses,
+    })),
+  };
+}
+
+export async function search(pool, text) {
+  const query = text.normalize('NFKC').trim();
+  const language = isJapanese(query) ? 'ja' : 'fr';
+  const ids = language === 'ja' ? await findByForm(pool, query) : await findByGloss(pool, query, 'fr');
+  return { language, results: (await loadEntries(pool, ids)).map(toResult) };
+}
+
+// Écriture principale d'un mot, ou undefined s'il n'existe pas.
+export async function findWrittenForm(pool, entryId) {
+  const { rows } = await pool.query('SELECT text FROM entry_forms WHERE entry_id = $1 AND position = 0', [entryId]);
+  return rows[0]?.text;
+}
