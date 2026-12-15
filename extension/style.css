@@ -28,6 +28,7 @@ body.notebook { max-width: 800px; margin-inline: auto; padding: 32px 16px; font-
 
 h1, h2, p, ol, ul { margin: 0; }
 h1 { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; }
+h1 small { color: var(--muted); font-size: .8rem; font-weight: 400; }
 .seal { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-size: 1rem; }
 a { color: var(--accent); }
 [lang="ja"] { font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif; }

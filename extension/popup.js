@@ -112,6 +112,7 @@ onSubmit(document.querySelector('#search'), async ({ data, show }) => {
   showResults(response.results);
 });
 
+document.querySelector('#version').textContent = `v${chrome.runtime.getManifest().version}`;
 accountButton.addEventListener('click', () => showAccount(account.hidden));
 document.querySelector('#open-notebook').addEventListener('click', async () => {
   await chrome.tabs.create({ url: chrome.runtime.getURL('notebook.html') });
