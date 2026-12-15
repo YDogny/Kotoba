@@ -1,0 +1,72 @@
+# Recette
+
+Contrôles demandés par le sujet, à refaire avant l'oral. Commandes pour PowerShell, depuis la racine du dépôt, services démarrés.
+
+**Préparation :** créer un compte dans l'extension et enregistrer 猫 avec une étiquette.
+
+## 1. Persistance
+
+```powershell
+docker compose rm -sf db
+docker compose up -d
+```
+
+**Attendu :** le classeur contient toujours 猫. Les données sont dans le volume `db-data`, pas dans le conteneur.
+
+## 2. Compte PostgreSQL limité
+
+```powershell
+docker compose exec db psql -U kotoba_api kotoba -c "SELECT count(*) FROM entries"
+docker compose exec db psql -U kotoba_api kotoba -c "DROP TABLE saved_words"
+```
+
+**Attendu :** la première commande affiche 219426. La seconde échoue avec `must be owner of table saved_words`.
+
+## 3. Sécurité de l'API, sans l'extension
+
+```powershell
+curl.exe -i http://127.0.0.1:3210/words
+curl.exe -i -X POST http://127.0.0.1:3210/auth/register -H "Content-Type: application/json" -d "{}"
+curl.exe -i "http://127.0.0.1:3210/search?q=%27%3B%20DROP%20TABLE%20users%3B%20--"
+```
+
+**Attendu :** 401 sans session, 400 pour une donnée invalide, 200 avec une liste vide pour l'injection. Aucune table n'est modifiée.
+
+L'accès au classeur d'un autre utilisateur est couvert par le test `CLAS-09`.
+
+## 4. Contraintes
+
+Ces commandes utilisent le compte administrateur : c'est bien PostgreSQL qui refuse, pas l'API.
+
+```powershell
+docker compose exec db psql -U postgres kotoba -c "INSERT INTO saved_words (user_id, entry_id, translation, translation_origin) SELECT user_id, entry_id, 'doublon', 'direct' FROM saved_words LIMIT 1"
+docker compose exec db psql -U postgres kotoba -c "WITH u AS (INSERT INTO users (email, password_hash) VALUES ('autre@example.org', 'x') RETURNING id), t AS (INSERT INTO tags (user_id, name) SELECT id, 'intrus' FROM u RETURNING id) INSERT INTO saved_word_tags (saved_word_id, tag_id, user_id) SELECT w.id, t.id, w.user_id FROM t, (SELECT id, user_id FROM saved_words LIMIT 1) w"
+docker compose exec db psql -U postgres kotoba -c "DELETE FROM entries WHERE id IN (SELECT entry_id FROM saved_words)"
+```
+
+**Attendu :**
+
+1. Doublon refusé par `saved_words_user_entry_unique`.
+2. Association à l'étiquette d'un autre utilisateur refusée par `saved_word_tags_tag_fk`. L'utilisateur fictif « autre » n'est pas conservé : toute la commande est annulée.
+3. Suppression refusée par `saved_words_entry_fk`.
+
+## 5. Transaction
+
+```powershell
+docker compose --profile test run --rm tests node --test --test-name-pattern="CLAS-02" test/words.test.js
+```
+
+**Attendu :** le test passe. Il écrit le mot et un premier exemple, puis provoque le refus du second. Les quatre tables restent vides, et un nouvel essai réussit.
+
+## 6. Services externes en panne
+
+```powershell
+docker compose stop translate
+```
+
+**Attendu :** chercher インターネット affiche « Internet » avec la mention « Sens en anglais : traduction française indisponible ». Relancer ensuite avec `docker compose start translate`.
+
+## Résultats
+
+| Date | Contrôle | Résultat |
+|---|---|---|
