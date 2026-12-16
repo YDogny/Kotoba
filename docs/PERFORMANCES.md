@@ -38,6 +38,8 @@ docker compose up -d api
 docker compose --profile perf stop db-perf
 ```
 
+Chaque changement de base recrée l'API et vide sa mémoire : les exemples et les traductions indirectes redeviennent lents à la première consultation. Ne pas interrompre `bench.js` : il supprime l'index au début et le recrée au milieu.
+
 ## 1. Données fictives
 
 [seed.js](../api/perf/seed.js) remplit une base séparée, `db-perf`. Il refuse de s'exécuter ailleurs : les vrais classeurs ne sont jamais touchés.
@@ -69,7 +71,7 @@ docker compose --profile perf stop db-perf
 ## 3. Optimisations
 
 1. **Pagination.** L'API renvoie une page de 20 mots par défaut. Elle choisit d'abord les identifiants de la page, puis lit étiquettes et exemples pour ces 20 mots seulement, au lieu de 20 000.
-2. **Index `(user_id, created_at DESC, id DESC)`.** Il donne les mots d'un compte déjà triés, sans lire la table. Seul, il fait passer l'ouverture paginée de 60 à 20 ms. Il occupe 193 Mo et se crée en 6 à 8 s, sans bloquer les enregistrements (`CONCURRENTLY`).
+2. **Index `(user_id, created_at DESC, id DESC)`.** Il donne les mots d'un compte déjà triés, sans lire la table. Seul, il fait passer l'ouverture paginée de 60 à 20 ms. Il occupe 193 Mo et se crée en 6 à 14 s, sans bloquer les enregistrements (`CONCURRENTLY`).
 3. **Recherche en un seul passage.** La première version comptait les mots, puis cherchait la page : le filtre s'exécutait deux fois, pour environ 300 ms.
 4. **Recherche sans relire le dictionnaire.** PostgreSQL parcourait les 500 000 écritures à chaque recherche. Il lit maintenant celles des mots du compte.
 5. **Cache de PostgreSQL à 512 Mo.** Les mots du gros compte sont répartis sur 17 136 blocs, soit 134 Mo : plus que les 128 Mo par défaut. Avec le point 4, la recherche passe d'environ 190 à 150 ms.

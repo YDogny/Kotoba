@@ -23,8 +23,10 @@ Références :
 - Les tests automatisés et les contrôles du sujet sont conformes. Le détail est dans la [recette](RECETTE.md#résultats).
 - Node.js n'est pas installé sur le poste : toutes les commandes passent par Docker.
 - Le dépôt distant est `origin`, sur GitHub.
-- Tatoeba répond en 3 à 6 secondes. Pour l'oral, consulter avant la démonstration les mots prévus : leurs exemples restent en mémoire tant que l'API tourne.
+- Tatoeba répond en 3 à 6 secondes. Pour l'oral, consulter avant la démonstration les mots prévus : leurs exemples restent en mémoire tant que l'API tourne. Passer à la base de charge vide cette mémoire : montrer la traduction avant les performances.
 - Le 16 décembre, version 1.4.0, en réponse à l'événement « plusieurs millions d'enregistrements » : classeur paginé, index, recherche réécrite, traductions mémorisées. Données fictives, mesures et déroulé de la démonstration sont dans [PERFORMANCES.md](PERFORMANCES.md).
+- Le 16 décembre, tests, recette et bascule vers la base de charge refaits avant l'oral : conformes, voir la [recette](RECETTE.md#résultats).
+- Pour montrer la traduction indirecte : « imprimante » passe par « printer » et donne プリンタ.
 - La base de charge est prête dans le volume `kotoba_perf-data` (environ 3 Go) et arrêtée. L'API utilise la base normale, déjà migrée.
 
 ## TODO

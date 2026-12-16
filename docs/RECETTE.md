@@ -62,7 +62,10 @@ docker compose --profile test run --rm tests node --test --test-name-pattern="CL
 
 ```powershell
 docker compose stop translate
+docker compose restart api
 ```
+
+Le redémarrage vide les traductions mémorisées par l'API. Sans lui, un mot déjà cherché reste traduit en français.
 
 **Attendu :** chercher インターネット affiche « Internet » avec la mention « Sens en anglais : traduction française indisponible ». Relancer ensuite avec `docker compose start translate`.
 
@@ -88,4 +91,7 @@ docker compose stop translate
 | 16/12/2026 | Version 1.4.0 : migration lancée deux fois sur la base de charge, une fois sur la base normale | Conforme |
 | 16/12/2026 | Version 1.4.0 : mesures avant/après sur 20,8 millions de lignes | Conforme, voir [PERFORMANCES.md](PERFORMANCES.md) |
 | 16/12/2026 | Version 1.4.0 : pages, taille, recherche, filtre, suppression et export de 20 000 mots, dans un navigateur simulé relié à la vraie API | Conforme |
+| 16/12/2026 | Version 1.4.0, avant l'oral : tests automatisés | 79 réussis sur 79 |
+| 16/12/2026 | Version 1.4.0, avant l'oral : contrôles 1 à 6, au niveau de l'API et de PostgreSQL | Conformes. Contrôle 6 complété : l'API doit être redémarrée avant la recherche. |
+| 16/12/2026 | Version 1.4.0, avant l'oral : `bench.js`, bascule vers la base de charge, connexion au compte de 20 000 mots et retour | Conforme. Ouverture du classeur : 1 114 ms avant, 21 ms après. Une recherche atteint 239 ms au p95, un peu plus que les 200 ms visés par PERF-02. |
 | À faire | Parcours à la main et mise en page dans Firefox et Edge | |
