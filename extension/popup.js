@@ -1,6 +1,7 @@
 import { renderAccount } from './account.js';
 import { getExamples, getSession, saveWord, search } from './api.js';
 import { refreshNotebook, setupNotebook } from './notebook.js';
+import { refreshReview, setupReview } from './review.js';
 import { el, exampleList, japanese, onSubmit, originNotice, readingLine, readWordFields, wordFields } from './ui.js';
 
 const VISIBLE_RESULTS = 5;
@@ -18,7 +19,7 @@ function showAccount(isVisible) {
 async function refreshAccount() {
   const isSignedIn = await renderAccount(account, refreshAccount);
   if (isSignedIn) showAccount(false);
-  await refreshNotebook();
+  await Promise.all([refreshNotebook(), refreshReview()]);
 }
 
 // Affiche le formulaire de connexion, prêt à être rempli.
@@ -31,7 +32,7 @@ async function askSignIn() {
 
 const tabs = document.querySelectorAll('[data-view]');
 
-// Passe de la traduction au classeur sans perdre les résultats affichés.
+// Change d'onglet sans perdre les résultats affichés.
 function showView(name) {
   showAccount(false);
   for (const tab of tabs) {
@@ -42,6 +43,7 @@ function showView(name) {
   }
   window.scrollTo(0, 0);
   if (name === 'notebook') refreshNotebook();
+  if (name === 'review') refreshReview();
 }
 
 const senseItem = (sense) => el('li', {},
@@ -137,10 +139,11 @@ onSubmit(document.querySelector('#search'), async ({ data, show }) => {
 
 document.querySelector('#version').textContent = `v${chrome.runtime.getManifest().version}`;
 accountButton.addEventListener('click', () => showAccount(account.hidden));
-document.querySelector('#sign-in').addEventListener('click', askSignIn);
+document.querySelectorAll('[data-sign-in]').forEach((button) => button.addEventListener('click', askSignIn));
 tabs.forEach((tab) => tab.addEventListener('click', () => showView(tab.dataset.view)));
 
 setupNotebook({ onSessionLost: refreshAccount });
+setupReview({ onSessionLost: refreshAccount });
 
 refreshAccount();
 

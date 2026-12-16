@@ -94,4 +94,8 @@ Le redémarrage vide les traductions mémorisées par l'API. Sans lui, un mot d�
 | 16/12/2026 | Version 1.4.0, avant l'oral : tests automatisés | 79 réussis sur 79 |
 | 16/12/2026 | Version 1.4.0, avant l'oral : contrôles 1 à 6, au niveau de l'API et de PostgreSQL | Conformes. Contrôle 6 complété : l'API doit être redémarrée avant la recherche. |
 | 16/12/2026 | Version 1.4.0, avant l'oral : `bench.js`, bascule vers la base de charge, connexion au compte de 20 000 mots et retour | Conforme. Ouverture du classeur : 1 114 ms avant, 21 ms après. Une recherche atteint 239 ms au p95, un peu plus que les 200 ms visés par PERF-02. |
+| 16/12/2026 | Version 1.5.0 : tests automatisés, dont 8 pour la révision | 87 réussis sur 87 |
+| 16/12/2026 | Version 1.5.0 : migration lancée deux fois sur la base normale et sur la base de charge | Conforme, aucune donnée perdue, 13 ms avec 5 millions de mots |
+| 16/12/2026 | Version 1.5.0 : `bench.js` après la migration | Conforme, aucune régression du classeur |
+| 16/12/2026 | Version 1.5.0 : onglet « Réviser » dans un navigateur simulé relié à la vraie API : deux sens, étiquette, score, mots ratés, changement d'onglet, panne, mot supprimé, session expirée et déconnexion | Conforme |
 | À faire | Parcours à la main et mise en page dans Firefox et Edge | |

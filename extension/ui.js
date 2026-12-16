@@ -1,4 +1,4 @@
-// Petits outils d'affichage partagés par la traduction et le classeur.
+// Petits outils d'affichage partagés par les onglets.
 
 // Crée un élément. Les textes sont insérés comme du texte, jamais comme du HTML.
 export function el(tag, properties = {}, ...children) {

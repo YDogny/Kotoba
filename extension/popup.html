@@ -13,6 +13,7 @@
     <nav>
       <button type="button" data-view="translate" aria-current="page">Traduire</button>
       <button type="button" data-view="notebook">Classeur</button>
+      <button type="button" data-view="review">Réviser</button>
     </nav>
   </header>
   <section id="account" hidden></section>
@@ -28,7 +29,7 @@
   <main id="notebook" hidden>
     <div id="signed-out" class="empty" hidden>
       <p>Retrouvez ici les mots que vous enregistrez.</p>
-      <button id="sign-in" class="primary" type="button">Se connecter</button>
+      <button data-sign-in class="primary" type="button">Se connecter</button>
     </div>
     <div id="content" hidden>
       <form id="filters" class="search-bar" role="search">
@@ -49,6 +50,24 @@
         </label>
       </nav>
     </div>
+  </main>
+  <main id="review" hidden>
+    <div id="review-signed-out" class="empty" hidden>
+      <p>Connectez-vous pour réviser les mots de votre classeur.</p>
+      <button data-sign-in class="primary" type="button">Se connecter</button>
+    </div>
+    <form id="review-setup" hidden>
+      <label><span>Mots</span>
+        <select name="tag"><option value="">Tout le classeur</option></select>
+      </label>
+      <label><span>Sens</span>
+        <select name="direction"><option value="ja-fr">Japonais → français</option><option value="fr-ja">Français → japonais</option></select>
+      </label>
+      <label class="check"><input name="needsReview" type="checkbox"> Mots à revoir seulement</label>
+      <button class="primary">Commencer</button>
+      <p class="detail">20 cartes au plus, tirées au hasard.</p>
+    </form>
+    <div id="review-session"></div>
   </main>
   <footer>
     Dictionnaire <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noreferrer">JMdict (EDRDG)</a>,

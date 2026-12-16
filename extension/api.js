@@ -47,6 +47,9 @@ export const saveWord = (word) => request('POST', '/words', word);
 export const updateWord = (id, changes) => request('PATCH', `/words/${id}`, changes);
 export const deleteWord = (id) => request('DELETE', `/words/${id}`);
 
+export const drawReviews = (filters) => request('GET', `/reviews?${new URLSearchParams(filters)}`);
+export const sendReview = (wordId, known) => request('POST', '/reviews', { wordId, known });
+
 // action : « login » ou « register »
 export async function openSession(action, credentials) {
   const session = await request('POST', `/auth/${action}`, credentials);
