@@ -109,6 +109,39 @@ test('CLAS-06 : le filtre par étiquette se combine avec la recherche', async ()
   assert.deepEqual((await list(alice, { tag: 'animaux' })).body.words[0].tags, ['animaux', 'facile']);
 });
 
+test('CLAS-14 : le classeur est découpé en pages, sans oubli ni doublon', async () => {
+  for (const entryId of [1, 2, 3, 4, 5]) await alice('POST', '/words', { ...SCHOOL, entryId });
+  await bob('POST', '/words', CAT);
+  // Des dates identiques ne doivent pas rendre l'ordre incertain.
+  await admin.query('UPDATE saved_words SET created_at = now()');
+  const { body: all } = await list(alice);
+  assert.deepEqual([all.total, all.page, all.words.length], [5, 1, 5]);
+
+  const pages = [];
+  for (const page of [1, 2, 3]) pages.push((await list(alice, { page, size: 2 })).body);
+  assert.deepEqual(pages.map(({ total, page, words }) => [total, page, words.length]), [[5, 1, 2], [5, 2, 2], [5, 3, 1]]);
+  assert.deepEqual(pages.flatMap(({ words }) => words), all.words);
+});
+
+test('CLAS-14 : une page trop grande est ramenée à la dernière', async () => {
+  assert.deepEqual((await list(alice, { page: 9 })).body, { words: [], total: 0, page: 1 });
+  for (const word of [CAT, SCHOOL, INTERNET]) await alice('POST', '/words', word);
+  const { body } = await list(alice, { page: 9, size: 2 });
+  assert.deepEqual([body.total, body.page, written({ body })], [3, 2, ['猫']]);
+});
+
+test('CLAS-14 : le total et les pages tiennent compte des filtres', async () => {
+  for (const word of [CAT, SCHOOL, INTERNET]) await alice('POST', '/words', word);
+  const { body } = await list(alice, { tag: 'facile', size: 1, page: 2 });
+  assert.deepEqual([body.total, body.page, written({ body })], [2, 2, ['猫']]);
+});
+
+test('CLAS-14 : une page ou une taille invalide est refusée', async () => {
+  for (const params of [{ page: 0 }, { page: -1 }, { page: 1.5 }, { page: 'a' }, { page: 2 ** 40 }, { size: 0 }, { size: 1001 }, { size: '' }]) {
+    assert.equal((await list(alice, params)).status, 400, JSON.stringify(params));
+  }
+});
+
 test('CLAS-07 : une modification partielle laisse le reste intact', async () => {
   const { body: word } = await alice('POST', '/words', CAT);
   const note = await alice('PATCH', `/words/${word.id}`, { note: 'Nouvelle note' });

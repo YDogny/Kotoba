@@ -72,6 +72,8 @@ CREATE TABLE saved_words (
   CONSTRAINT saved_words_origin_check CHECK (translation_origin IN ('direct', 'indirect', 'english')),
   CONSTRAINT saved_words_note_check CHECK (length(note) <= 2000)
 );
+-- Ordre d'affichage du classeur : une page se lit sans trier tous les mots du compte.
+CREATE INDEX saved_words_user_date_index ON saved_words (user_id, created_at DESC, id DESC);
 
 CREATE TABLE saved_examples (
   saved_word_id integer  NOT NULL REFERENCES saved_words ON DELETE CASCADE,

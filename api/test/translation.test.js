@@ -102,3 +102,18 @@ test('IND-05 : un délai dépassé est traité comme une panne', async () => {
   assert.equal(status, 200);
   assert.equal(body.translationAvailable, false);
 });
+
+test('PERF-03 : un texte déjà traduit n’est pas redemandé au service', async () => {
+  const requests = [];
+  const translator = createTranslator('http://translate:5000', async (url, { body }) => {
+    const { q, target } = JSON.parse(body);
+    requests.push(q);
+    return Response.json({ translatedText: q.map((text) => `${text} (${target})`) });
+  });
+  assert.deepEqual(await translator(['cat', 'dog'], 'en', 'fr'), ['cat (fr)', 'dog (fr)']);
+  // Seul le nouveau texte est envoyé, et l'ordre demandé est conservé.
+  assert.deepEqual(await translator(['dog', 'bird', 'cat'], 'en', 'fr'), ['dog (fr)', 'bird (fr)', 'cat (fr)']);
+  // Le même texte dans l'autre sens est une autre traduction.
+  assert.deepEqual(await translator(['cat'], 'fr', 'en'), ['cat (en)']);
+  assert.deepEqual(requests, [['cat', 'dog'], ['bird'], ['cat']]);
+});

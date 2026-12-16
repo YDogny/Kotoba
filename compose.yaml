@@ -3,6 +3,8 @@ name: kotoba
 services:
   db:
     image: postgres:17-alpine
+    # Cache de PostgreSQL : les 128 Mo par défaut ne suffisent pas à un gros classeur, voir docs/PERFORMANCES.md.
+    command: postgres -c shared_buffers=512MB
     environment:
       POSTGRES_DB: kotoba
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copier .env.example vers .env}
@@ -22,7 +24,8 @@ services:
   api:
     build: ./api
     environment:
-      PGHOST: db
+      # KOTOBA_DB=db-perf ouvre la base de charge, voir docs/PERFORMANCES.md.
+      PGHOST: ${KOTOBA_DB:-db}
       PGDATABASE: kotoba
       PGUSER: kotoba_api
       PGPASSWORD: ${API_DB_PASSWORD}
@@ -78,6 +81,32 @@ services:
       db-test:
         condition: service_healthy
 
+  # Mesures de performances : base distincte, remplie de données fictives. Voir docs/PERFORMANCES.md.
+  db-perf:
+    extends: db
+    profiles: [perf]
+    volumes:
+      - perf-data:/var/lib/postgresql/data
+    shm_size: 256m
+    restart: "no"
+
+  perf:
+    profiles: [perf]
+    build: ./api
+    environment:
+      PGHOST: db-perf
+      PGDATABASE: kotoba
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      API_DB_PASSWORD: ${API_DB_PASSWORD}
+    volumes:
+      - ./api/src:/app/src:ro
+      - ./api/perf:/app/perf:ro
+      - ./db/migrations:/app/migrations:ro
+    depends_on:
+      db-perf:
+        condition: service_healthy
+
 volumes:
   db-data:
+  perf-data:
   translate-models:

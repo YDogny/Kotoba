@@ -9,6 +9,8 @@ import { HttpError, idParamSchema, idSchema, parse } from './validation.js';
 const text = (max, message) => z.string(message).trim().max(max, message).refine((value) => !value.includes('\0'), message);
 const requiredText = (max, message) => text(max, message).min(1, message);
 
+const MAX_PAGE_SIZE = 1000;
+
 const author = requiredText(100, 'Auteur d’exemple invalide.').nullable().default(null);
 
 const fields = {
@@ -40,9 +42,12 @@ const updateSchema = z.strictObject(fields, 'Modification invalide.').partial()
 const listSchema = z.object({
   q: text(100, 'La recherche est limitée à 100 caractères.').default(''),
   tag: text(30, 'Étiquette invalide.').default(''),
+  page: idParamSchema.default(1),
+  size: idParamSchema.refine((size) => size <= MAX_PAGE_SIZE, `Une page contient au plus ${MAX_PAGE_SIZE} mots.`).default(20),
 });
 
-async function findWords(db, userId, { id = null, q = '', tag = '' } = {}) {
+// Détails des mots demandés, dans l'ordre des identifiants reçus.
+async function loadWords(db, ids) {
   const { rows } = await db.query(
     `SELECT w.id, w.entry_id AS "entryId",
        (SELECT text FROM entry_forms WHERE entry_id = w.entry_id AND position = 0) AS written,
@@ -54,19 +59,52 @@ async function findWords(db, userId, { id = null, q = '', tag = '' } = {}) {
        (SELECT coalesce(json_agg(json_build_object(
                  'tatoebaId', tatoeba_id, 'japanese', japanese, 'japaneseAuthor', japanese_author,
                  'french', french, 'frenchAuthor', french_author) ORDER BY position), '[]')
-        FROM saved_examples WHERE saved_word_id = w.id AND position < $6) AS examples,
+        FROM saved_examples WHERE saved_word_id = w.id AND position < $2) AS examples,
        w.created_at AS "createdAt"
-     FROM saved_words w
-     WHERE w.user_id = $1
-       AND ($2::int IS NULL OR w.id = $2)
-       AND ($3 = '' OR strpos(lower(w.translation), lower($3)) > 0 OR strpos(lower(w.note), lower($3)) > 0
-            OR EXISTS (SELECT 1 FROM entry_forms WHERE entry_id = w.entry_id AND (strpos(text, $3) > 0 OR text ^@ ANY($5::text[]))))
-       AND ($4 = '' OR EXISTS (SELECT 1 FROM saved_word_tags wt JOIN tags t ON t.id = wt.tag_id
-                               WHERE wt.saved_word_id = w.id AND t.name = $4))
-     ORDER BY w.created_at DESC, w.id DESC`,
-    [userId, id, q, tag, romajiToKana(q), MAX_EXAMPLES],
+     FROM saved_words w WHERE w.id = ANY($1::int[]) ORDER BY array_position($1::int[], w.id)`,
+    [ids, MAX_EXAMPLES],
   );
   return rows.map((word) => ({ ...word, romaji: toRomaji(word.reading) }));
+}
+
+// Condition SQL d'une recherche. Seuls les filtres utilisés y figurent : PostgreSQL ne fait aucun travail inutile.
+function wordFilter(userId, { q, tag }) {
+  const values = [userId];
+  const conditions = ['w.user_id = $1'];
+  const add = (value) => `$${values.push(value)}`;
+  if (q) {
+    // bool_or plutôt que EXISTS : PostgreSQL lit les écritures de chaque mot du compte, et non tout le dictionnaire.
+    const text = add(q);
+    const kana = add(romajiToKana(q));
+    conditions.push(`(strpos(lower(w.translation), lower(${text})) > 0 OR strpos(lower(w.note), lower(${text})) > 0
+      OR (SELECT bool_or(strpos(text, ${text}) > 0 OR text ^@ ANY(${kana}::text[])) FROM entry_forms WHERE entry_id = w.entry_id))`);
+  }
+  if (tag) {
+    conditions.push(`EXISTS (SELECT 1 FROM saved_word_tags wt JOIN tags t ON t.id = wt.tag_id
+      WHERE wt.saved_word_id = w.id AND t.name = ${add(tag)})`);
+  }
+  return { where: conditions.join(' AND '), values };
+}
+
+// Une page du classeur. Les identifiants sont choisis d'abord : les détails, plus coûteux,
+// ne sont lus que pour les mots affichés. Les mots sont numérotés et comptés en un seul passage.
+export async function listWords(db, userId, { q = '', tag = '', page, size }) {
+  const { where, values } = wordFilter(userId, { q, tag });
+  const sizeParameter = `$${values.length + 1}::int`;
+  const pageParameter = `$${values.length + 2}::int`;
+  const { rows } = await db.query(
+    `WITH matches AS (
+       SELECT w.id, row_number() OVER (ORDER BY w.created_at DESC, w.id DESC) AS rank, count(*) OVER ()::int AS total
+       FROM saved_words w WHERE ${where}
+     ), numbered AS (
+       SELECT id, rank, total, (rank - 1) / ${sizeParameter} + 1 AS page, (total - 1) / ${sizeParameter} + 1 AS last_page FROM matches
+     )
+     -- Une page qui n'existe plus, par exemple après une suppression, est ramenée à la dernière.
+     SELECT id, total, page::int FROM numbered WHERE page = least(${pageParameter}, last_page) ORDER BY rank`,
+    [...values, size, page],
+  );
+  if (rows.length === 0) return { words: [], total: 0, page: 1 };
+  return { words: await loadWords(db, rows.map((row) => row.id)), total: rows[0].total, page: rows[0].page };
 }
 
 // Crée les étiquettes manquantes, puis les associe au mot.
@@ -99,7 +137,7 @@ export function createWord(pool, userId, word) {
       );
     }
     await attachTags(client, userId, id, word.tags);
-    return (await findWords(client, userId, { id }))[0];
+    return (await loadWords(client, [id]))[0];
   });
 }
 
@@ -116,7 +154,7 @@ function updateWord(pool, userId, id, { translation = null, note = null, tags })
       await client.query('DELETE FROM saved_word_tags WHERE saved_word_id = $1', [id]);
       await attachTags(client, userId, id, tags);
     }
-    return (await findWords(client, userId, { id }))[0];
+    return (await loadWords(client, [id]))[0];
   });
 }
 
@@ -131,7 +169,7 @@ export function wordsRouter(pool) {
   const router = Router();
 
   router.get('/', async (req, res) => {
-    res.json({ words: await findWords(pool, req.userId, parse(listSchema, req.query)) });
+    res.json(await listWords(pool, req.userId, parse(listSchema, req.query)));
   });
 
   router.post('/', async (req, res) => {

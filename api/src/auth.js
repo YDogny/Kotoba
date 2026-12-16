@@ -24,7 +24,7 @@ const registrationSchema = credentialsSchema.extend({
 });
 const deletionSchema = z.object({ password: passwordSchema });
 
-async function hashPassword(password) {
+export async function hashPassword(password) {
   const salt = randomBytes(16);
   const key = await deriveKey(password, salt, KEY_LENGTH);
   return `${salt.toString('hex')}:${key.toString('hex')}`;
