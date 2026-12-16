@@ -38,7 +38,7 @@ header { display: flex; align-items: center; justify-content: space-between; mar
 
 /* L'en-tête et ses onglets restent visibles pendant le défilement. */
 .popup header { position: sticky; top: 0; z-index: 1; flex-wrap: wrap; margin: -16px -16px 14px; padding: 12px 16px 0; background: var(--background); }
-nav { display: flex; flex-basis: 100%; margin-top: 8px; }
+header nav { display: flex; flex-basis: 100%; margin-top: 8px; }
 footer { margin-top: 20px; color: var(--muted); font-size: .8rem; }
 
 button, input, textarea, select {
@@ -56,8 +56,8 @@ button.primary, button.primary:hover:enabled { border-color: var(--accent); back
 button.primary:hover:enabled { filter: brightness(1.1); }
 button.quiet { border-color: transparent; background: none; color: var(--muted); padding-inline: 8px; }
 button.danger, button.danger:hover:enabled { border-color: var(--error); color: var(--error); }
-nav button { flex: 1; border: 0; border-bottom: 4px solid transparent; border-radius: 0; background: none; color: var(--muted); }
-nav button[aria-current] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+header nav button { flex: 1; border: 0; border-bottom: 4px solid transparent; border-radius: 0; background: none; color: var(--muted); }
+header nav button[aria-current] { border-color: var(--accent); color: var(--text); font-weight: 600; }
 /* Compte ouvert : c'est lui qui est mis en avant, pas l'onglet. */
 #toggle-account[aria-expanded="true"] { color: var(--accent); font-weight: 600; }
 #toggle-account[aria-expanded="true"] ~ nav button { border-color: transparent; color: var(--muted); font-weight: 400; }
@@ -100,6 +100,10 @@ textarea { resize: vertical; }
 #words h2 { font-size: 1.6rem; }
 #words .word button { padding: 4px 6px; font-size: .85rem; }
 #words .note { border-left: 2px solid var(--accent); padding-left: 10px; color: var(--muted); }
+
+.paging { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.paging label { display: flex; flex-basis: 100%; align-items: center; justify-content: center; gap: 8px; }
+.paging select { width: auto; padding: 4px 6px; }
 
 .senses { margin-top: 8px; padding-left: 1.4em; }
 .senses li + li { margin-top: 6px; }

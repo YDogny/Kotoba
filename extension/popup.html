@@ -40,6 +40,14 @@
         <button id="export" class="quiet" type="button">Exporter en CSV</button>
       </div>
       <div id="words"></div>
+      <nav id="paging" class="paging" aria-label="Pages du classeur" hidden>
+        <button id="previous" type="button">Précédent</button>
+        <span id="page" role="status"></span>
+        <button id="next" type="button">Suivant</button>
+        <label><span>Mots par page</span>
+          <select id="page-size"><option>10</option><option>20</option><option>50</option><option>100</option></select>
+        </label>
+      </nav>
     </div>
   </main>
   <footer>
