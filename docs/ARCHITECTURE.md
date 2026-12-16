@@ -23,6 +23,7 @@ L'API, PostgreSQL et LibreTranslate tournent dans Docker Compose. Seule l'API es
 | Jeton de session opaque plutôt que JWT | Une déconnexion l'invalide immédiatement en base. |
 | Mots de passe hachés avec `scrypt` | Algorithme adapté aux mots de passe et fourni par Node.js. |
 | Dictionnaire importé en base | Recherche rapide, sans dépendre d'un site externe pendant l'utilisation. |
+| Classeur paginé, avec un index par compte et par date | Le temps de réponse reste court même avec des millions de lignes, voir [PERFORMANCES.md](PERFORMANCES.md). |
 | LibreTranslate auto-hébergé | Ni clé, ni quota, ni envoi des recherches à un service commercial. |
 
 ## Modèle relationnel
@@ -137,7 +138,7 @@ Les échanges sont en JSON. La session est transmise dans l'en-tête `Authorizat
 | `DELETE /auth/account` | oui | supprimer le compte et son classeur, avec le mot de passe |
 | `GET /search?q=` | non | traduire un mot |
 | `GET /entries/:id/examples` | non | exemples d'un mot |
-| `GET /words?q=&tag=` | oui | lister, rechercher et filtrer |
+| `GET /words?q=&tag=&page=&size=` | oui | lister, rechercher et filtrer. Renvoie `{ words, total, page }`, avec 20 mots par page par défaut et 1 000 au plus. |
 | `POST /words` | oui | enregistrer un mot |
 | `PATCH /words/:id` | oui | modifier la traduction, la note ou les étiquettes |
 | `DELETE /words/:id` | oui | supprimer un mot |

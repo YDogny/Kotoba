@@ -10,6 +10,7 @@ Références :
 - [Spécifications](SPECIFICATIONS.md)
 - [Architecture et modèle de données](ARCHITECTURE.md)
 - [Dictionnaire](DICTIONNAIRE.md)
+- [Performances](PERFORMANCES.md)
 - [Recette](RECETTE.md)
 
 ## Reprise
@@ -23,15 +24,18 @@ Références :
 - Node.js n'est pas installé sur le poste : toutes les commandes passent par Docker.
 - Le dépôt distant est `origin`, sur GitHub.
 - Tatoeba répond en 3 à 6 secondes. Pour l'oral, consulter avant la démonstration les mots prévus : leurs exemples restent en mémoire tant que l'API tourne.
+- Le 16 décembre, version 1.4.0, en réponse à l'événement « plusieurs millions d'enregistrements » : classeur paginé, index, recherche réécrite, traductions mémorisées. Données fictives, mesures et déroulé de la démonstration sont dans [PERFORMANCES.md](PERFORMANCES.md).
+- La base de charge est prête dans le volume `kotoba_perf-data` (environ 3 Go) et arrêtée. L'API utilise la base normale, déjà migrée.
 
 ## TODO
 
+- [ ] Répéter la démonstration de performances, avec l'extension ouverte sur le compte de 20 000 mots.
 - [ ] Préparer la démonstration orale et relire le code : chacun doit pouvoir expliquer tous les choix.
 
 ## VALIDATIONS
 
-- [ ] Version 1.3.1, dans Firefox et Edge : `Alt+K`, clic droit sur un mot, export CSV depuis la fenêtre (le fichier doit être téléchargé même si elle se ferme) et ouverture dans Excel (propriétaire du projet).
-- [ ] Mise en page du nouveau style, en thèmes clair et sombre, pour les onglets « Traduire » et « Classeur », le compte et la page « Sources et confidentialité » dans Firefox et Edge (propriétaire du projet).
+- [ ] Version 1.4.0, dans Firefox et Edge : `Alt+K`, clic droit sur un mot, export CSV depuis la fenêtre (le fichier doit être téléchargé même si elle se ferme) et ouverture dans Excel (propriétaire du projet).
+- [ ] Mise en page du nouveau style, en thèmes clair et sombre, pour les onglets « Traduire » et « Classeur » avec sa pagination, le compte et la page « Sources et confidentialité » dans Firefox et Edge (propriétaire du projet).
 - [ ] Démarrage du projet par un autre groupe, sur sa machine, en suivant le README.
 
 ## BUGS

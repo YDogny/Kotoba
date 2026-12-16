@@ -84,4 +84,8 @@ docker compose stop translate
 | 15/12/2026 | Version 1.3.0 : connexion, recherche, filtre, modification, suppression et export depuis l'onglet « Classeur », dans un navigateur simulé | Conforme |
 | 15/12/2026 | Version 1.3.1 : ouverture et fermeture du compte depuis chaque onglet, dans un navigateur simulé | Conforme |
 | 15/12/2026 | ZIP de GitHub, sur le même poste : création de la base, import du dictionnaire, API et recherche (images déjà téléchargées, LibreTranslate non lancé) | Conforme |
+| 16/12/2026 | Version 1.4.0 : tests automatisés | 79 réussis sur 79 |
+| 16/12/2026 | Version 1.4.0 : migration lancée deux fois sur la base de charge, une fois sur la base normale | Conforme |
+| 16/12/2026 | Version 1.4.0 : mesures avant/après sur 20,8 millions de lignes | Conforme, voir [PERFORMANCES.md](PERFORMANCES.md) |
+| 16/12/2026 | Version 1.4.0 : pages, taille, recherche, filtre, suppression et export de 20 000 mots, dans un navigateur simulé relié à la vraie API | Conforme |
 | À faire | Parcours à la main et mise en page dans Firefox et Edge | |

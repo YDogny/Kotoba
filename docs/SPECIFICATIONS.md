@@ -86,6 +86,7 @@ La recherche fonctionne sans compte.
 | CLAS-11 | Le classeur entier s’exporte en CSV, même si un filtre est actif. Un texte qu’Excel lirait comme une formule est neutralisé. Les exemples ne sont pas exportés. |
 | CLAS-12 | Le classeur est un onglet de la fenêtre de l'extension. Passer d'un onglet à l'autre conserve les résultats de la traduction. « Compte » prend la place de l'onglet affiché, qui revient tel quel à la fermeture. |
 | CLAS-13 | Supprimer un mot demande une confirmation, affichée sous le mot. |
+| CLAS-14 | Le classeur s'affiche par pages de 10, 20, 50 ou 100 mots. Ce choix est gardé dans le navigateur. Le total tient compte des filtres, et une page qui n'existe plus est ramenée à la dernière. |
 
 Limites de saisie : traduction de 1 à 500 caractères, note jusqu'à 2 000, au plus 10 étiquettes de 1 à 30 caractères.
 
@@ -99,6 +100,16 @@ Limites de saisie : traduction de 1 à 500 caractères, note jusqu'à 2 000, au 
 | SEC-04 | PostgreSQL refuse lui-même un doublon dans un classeur, un mot sans utilisateur et l'association d'un mot à l'étiquette d'un autre utilisateur. |
 | SEC-05 | Les données survivent à la suppression et à la recréation du conteneur PostgreSQL. |
 | SEC-06 | Aucun secret n'est présent dans le dépôt ni dans l'extension. |
+
+## Performances
+
+Mesurées avec 20 millions de lignes, voir [PERFORMANCES.md](PERFORMANCES.md).
+
+| Id | Comportement attendu |
+|---|---|
+| PERF-01 | Ouvrir une page d'un classeur de 20 000 mots prend moins de 100 ms côté serveur. |
+| PERF-02 | Chercher ou filtrer dans ce classeur prend environ 200 ms au plus dans 95 % des cas. |
+| PERF-03 | Un texte déjà traduit par LibreTranslate n'est pas redemandé tant que l'API tourne, dans la limite de 5 000 textes. |
 
 ## Mentions légales
 

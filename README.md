@@ -112,11 +112,12 @@ Les mots de passe de `.env` et les scripts de `db/init/` ne sont pris en compte 
 
 ## Mettre à jour une installation existante
 
-À faire une fois si la base a été créée avant la version 1.2.0. Les comptes et les classeurs sont conservés.
+À faire une fois si la base a été créée avant la version 1.4.0. Les comptes et les classeurs sont conservés, et les scripts peuvent être relancés.
 
 ```powershell
 docker compose up -d db
 docker compose exec db sh -c "psql -U postgres kotoba -v ON_ERROR_STOP=1 -f /migrations/1.2.0.sql"
+docker compose exec db sh -c "psql -U postgres kotoba -v ON_ERROR_STOP=1 -f /migrations/1.4.0.sql"
 docker compose up -d --build
 ```
 
@@ -146,7 +147,7 @@ Recharger ensuite l'extension dans le navigateur.
 | `scripts/` | préparation du dictionnaire |
 | `docs/` | documentation de travail |
 
-Documentation : [spécifications](docs/SPECIFICATIONS.md), [architecture et modèle relationnel](docs/ARCHITECTURE.md), [dictionnaire](docs/DICTIONNAIRE.md), [état du projet](docs/CURRENTS.md).
+Documentation : [spécifications](docs/SPECIFICATIONS.md), [architecture et modèle relationnel](docs/ARCHITECTURE.md), [dictionnaire](docs/DICTIONNAIRE.md), [performances](docs/PERFORMANCES.md), [état du projet](docs/CURRENTS.md).
 
 ## Droits et licences
 
