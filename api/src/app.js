@@ -1,6 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 import { authRouter, requireSession } from './auth.js';
+import { reviewsRouter } from './reviews.js';
 import { findWrittenForm, search } from './search.js';
 import { HttpError, idParamSchema, parse } from './validation.js';
 import { findTags, wordsRouter } from './words.js';
@@ -39,6 +40,7 @@ export function createApp({ pool, translate, findExamples }) {
 
   app.use('/auth', authRouter(pool));
   app.use('/words', requireSession(pool), wordsRouter(pool));
+  app.use('/reviews', requireSession(pool), reviewsRouter(pool));
   app.get('/tags', requireSession(pool), async (req, res) => {
     res.json({ tags: await findTags(pool, req.userId) });
   });

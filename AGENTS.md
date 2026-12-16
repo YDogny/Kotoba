@@ -8,13 +8,15 @@
 Kotoba est une extension de navigateur permettant de traduire des mots entre le français et le japonais et de conserver les recherches dans un classeur personnel.
 
 
-Le projet comporte deux fonctionnalités principales :
+Le projet comporte trois fonctionnalités principales :
 
 - Traduction : rechercher un mot français ou japonais et afficher sa traduction, son écriture japonaise (hiragana, katakana et kanji selon le mot), sa lecture, ses différentes significations et des exemples de phrases avec leur traduction française.
 
 - Classeur personnel : enregistrer les mots recherchés, consulter les entrées enregistrées, effectuer des recherches, filtrer, modifier et supprimer des mots.
 
-La révision, les quiz, les flashcards et la répétition espacée ne font pas partie du périmètre actuel.
+- Révision : réviser les mots du classeur avec des flashcards, en entier ou par étiquette, et retrouver les mots à revoir.
+
+Les quiz et la répétition espacée ne font pas partie du périmètre actuel.
 
 
 

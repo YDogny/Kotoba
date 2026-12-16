@@ -104,6 +104,8 @@ Les mots obtenus page par page sont identiques à ceux de l'ancienne version, da
 | Tri | `Sort` de 20 000 mots | aucun tri de ces mots : l'index est déjà trié |
 | Étiquettes, exemples, écritures | 20 000 fois chacun | 20 fois chacun |
 
+**Révision (version 1.5.0) :** tirer 20 cartes dans le classeur de 20 000 mots prend 43 ms en médiane (p95 : 54 ms), et 69 ms dans une étiquette (p95 : 87 ms). Comme pour les pages, les détails ne sont lus que pour les mots tirés. La migration ajoute trois colonnes en 13 ms, car PostgreSQL ne réécrit pas les lignes existantes.
+
 ## 5. Limites et pistes écartées
 
 - **La recherche reste proportionnelle à la taille du classeur.** Elle tourne autour de 200 ms au p95 pour 20 000 mots, un cas extrême. Elle ne dépend pas du nombre total d'utilisateurs.

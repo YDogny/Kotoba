@@ -1,7 +1,7 @@
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWord } from '../src/words.js';
-import { admin, api, closeDatabase, count, resetDatabase, startApi } from './helpers.js';
+import { admin, api, closeDatabase, count, resetDatabase, signUp, startApi } from './helpers.js';
 
 const CAT = {
   entryId: 1,
@@ -21,20 +21,14 @@ let server;
 let alice;
 let bob;
 
-// Client lié au compte d'un utilisateur.
-async function signUp(email) {
-  const { body: { token } } = await server.request('POST', '/auth/register', { body: { email, password: 'mot de passe' } });
-  return (method, path, body) => server.request(method, path, { token, body });
-}
-
 const written = (response) => response.body.words.map((word) => word.written);
 const list = (client, params = {}) => client('GET', `/words?${new URLSearchParams(params)}`);
 
 before(async () => { server = await startApi(); });
 beforeEach(async () => {
   await resetDatabase();
-  alice = await signUp('alice@example.org');
-  bob = await signUp('bob@example.org');
+  alice = await signUp(server, 'alice@example.org');
+  bob = await signUp(server, 'bob@example.org');
 });
 after(async () => {
   await server.close();

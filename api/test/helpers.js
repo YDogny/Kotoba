@@ -106,3 +106,9 @@ export async function startApi({ translate, findExamples } = {}) {
     close: () => new Promise((resolve) => server.close(resolve)),
   };
 }
+
+// Crée un compte et renvoie un client lié à sa session.
+export async function signUp(server, email) {
+  const { body: { token } } = await server.request('POST', '/auth/register', { body: { email, password: 'mot de passe' } });
+  return (method, path, body) => server.request(method, path, { token, body });
+}

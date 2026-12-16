@@ -39,15 +39,17 @@ const createSchema = z.object({
 const updateSchema = z.strictObject(fields, 'Modification invalide.').partial()
   .refine((changes) => Object.keys(changes).length > 0, 'Aucune modification demandée.');
 
+export const tagFilter = text(30, 'Étiquette invalide.').default('');
+
 const listSchema = z.object({
   q: text(100, 'La recherche est limitée à 100 caractères.').default(''),
-  tag: text(30, 'Étiquette invalide.').default(''),
+  tag: tagFilter,
   page: idParamSchema.default(1),
   size: idParamSchema.refine((size) => size <= MAX_PAGE_SIZE, `Une page contient au plus ${MAX_PAGE_SIZE} mots.`).default(20),
 });
 
 // Détails des mots demandés, dans l'ordre des identifiants reçus.
-async function loadWords(db, ids) {
+export async function loadWords(db, ids) {
   const { rows } = await db.query(
     `SELECT w.id, w.entry_id AS "entryId",
        (SELECT text FROM entry_forms WHERE entry_id = w.entry_id AND position = 0) AS written,
@@ -68,7 +70,7 @@ async function loadWords(db, ids) {
 }
 
 // Condition SQL d'une recherche. Seuls les filtres utilisés y figurent : PostgreSQL ne fait aucun travail inutile.
-function wordFilter(userId, { q, tag }) {
+export function wordFilter(userId, { q, tag }) {
   const values = [userId];
   const conditions = ['w.user_id = $1'];
   const add = (value) => `$${values.push(value)}`;

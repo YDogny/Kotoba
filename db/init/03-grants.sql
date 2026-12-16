@@ -10,6 +10,6 @@ GRANT SELECT, INSERT, DELETE ON users TO kotoba_api;
 GRANT SELECT, INSERT, DELETE ON sessions TO kotoba_api;
 
 GRANT SELECT, INSERT, DELETE ON saved_words TO kotoba_api;
-GRANT UPDATE (translation, note, updated_at) ON saved_words TO kotoba_api;
+GRANT UPDATE (translation, note, updated_at, known_count, missed_count, needs_review) ON saved_words TO kotoba_api;
 GRANT SELECT, INSERT ON saved_examples, tags TO kotoba_api;
 GRANT SELECT, INSERT, DELETE ON saved_word_tags TO kotoba_api;

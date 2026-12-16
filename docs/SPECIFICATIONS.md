@@ -6,9 +6,9 @@ L'architecture et le modèle de données sont décrits dans [ARCHITECTURE.md](AR
 
 ## Périmètre
 
-Inclus : traduire un mot entre le français et le japonais, et conserver des mots dans un classeur personnel.
+Inclus : traduire un mot entre le français et le japonais, conserver des mots dans un classeur personnel et les réviser avec des flashcards.
 
-Exclus : révision, quiz, flashcards, répétition espacée, traduction de phrases, publication sur les boutiques d'extensions.
+Exclus : quiz, répétition espacée, traduction de phrases, publication sur les boutiques d'extensions.
 
 ## Traduction
 
@@ -90,7 +90,23 @@ La recherche fonctionne sans compte.
 
 Limites de saisie : traduction de 1 à 500 caractères, note jusqu'à 2 000, au plus 10 étiquettes de 1 à 30 caractères.
 
+## Révision
+
+Des flashcards, dans un troisième onglet. Elles portent sur les mots du classeur et demandent donc un compte.
+
+| Id | Comportement attendu |
+|---|---|
+| REV-01 | Une session tire au hasard au plus 20 mots différents, dans tout le classeur ou dans une étiquette. |
+| REV-02 | « Mots à revoir seulement » limite le tirage aux mots dont la dernière réponse est « À revoir ». Ce choix se combine avec l'étiquette. |
+| REV-03 | Le sens est au choix : japonais → français ou français → japonais. Le recto montre seulement l'écriture ou la traduction. Le verso montre l'écriture, la lecture, la traduction et son origine, la note et les exemples. |
+| REV-04 | « Je savais » ou « À revoir » est enregistré dès la réponse : nombre de réussites, nombre d'échecs et dernière réponse. Modifier le mot ne remet pas ces résultats à zéro. |
+| REV-05 | À la fin, la fenêtre affiche le score et propose une nouvelle session ou, s'il y en a, de revoir les mots ratés. |
+| REV-06 | Un utilisateur ne peut ni tirer ni noter un mot d'un autre utilisateur (404). |
+| REV-07 | Changer d'onglet conserve la session en cours. Se déconnecter l'efface. |
+| REV-08 | Si le serveur ne répond pas, la carte reste affichée pour réessayer. Un mot supprimé entre-temps est passé sans être compté. |
+
 ## Sécurité et intégrité
+
 
 | Id | Comportement attendu |
 |---|---|
@@ -119,6 +135,7 @@ Mesurées avec 20 millions de lignes, voir [PERFORMANCES.md](PERFORMANCES.md).
 
 ## Limites connues
 
+- Fermer la fenêtre interrompt la session de révision. Les réponses déjà données sont conservées.
 - Le blocage des mots de passe est en mémoire : il est levé si l'API redémarre.
 - En rōmaji, il faut la lecture complète, voyelles longues comprises : « toukyou » ou « tōkyō », pas « tokyo ». Le classeur accepte le début du mot.
 - Un mot français absent du dictionnaire mais identique à un rōmaji est lu comme du japonais : « minou » donne 未納 (impayé).

@@ -16,7 +16,7 @@ L'API, PostgreSQL et LibreTranslate tournent dans Docker Compose. Seule l'API es
 
 | Choix | Raison |
 |---|---|
-| Extension sans framework ni compilation | Une fenêtre à deux onglets, traduction et classeur. Le dossier `extension/` se charge tel quel dans le navigateur. |
+| Extension sans framework ni compilation | Une fenêtre à trois onglets : traduction, classeur et révision. Le dossier `extension/` se charge tel quel dans le navigateur. |
 | Un seul manifeste V3 | Le même dossier fonctionne dans Firefox, Edge et Chrome. Le script d'arrière-plan, qui gère seulement le clic droit, y est déclaré deux fois : `scripts` pour Firefox, `service_worker` pour Edge et Chrome. |
 | Le clic droit ouvre une petite fenêtre | Ouvrir le popup par programme ne fonctionne pas de la même façon dans tous les navigateurs. |
 | Express, `pg` et `zod` | Requêtes SQL paramétrées et lisibles, validation explicite, peu de dépendances. |
@@ -24,6 +24,7 @@ L'API, PostgreSQL et LibreTranslate tournent dans Docker Compose. Seule l'API es
 | Mots de passe hachés avec `scrypt` | Algorithme adapté aux mots de passe et fourni par Node.js. |
 | Dictionnaire importé en base | Recherche rapide, sans dépendre d'un site externe pendant l'utilisation. |
 | Classeur paginé, avec un index par compte et par date | Le temps de réponse reste court même avec des millions de lignes, voir [PERFORMANCES.md](PERFORMANCES.md). |
+| Résultats de révision dans `saved_words` | Il n'y a qu'un résultat par mot enregistré, supprimé avec lui : une table à part n'apporterait qu'une jointure. L'historique daté de chaque réponse n'est pas conservé. |
 | LibreTranslate auto-hébergé | Ni clé, ni quota, ni envoi des recherches à un service commercial. |
 
 ## Modèle relationnel
@@ -82,6 +83,9 @@ erDiagram
         text translation
         text translation_origin
         text note
+        int known_count
+        int missed_count
+        boolean needs_review
         timestamptz created_at
         timestamptz updated_at
     }
@@ -142,6 +146,8 @@ Les échanges sont en JSON. La session est transmise dans l'en-tête `Authorizat
 | `POST /words` | oui | enregistrer un mot |
 | `PATCH /words/:id` | oui | modifier la traduction, la note ou les étiquettes |
 | `DELETE /words/:id` | oui | supprimer un mot |
+| `GET /reviews?tag=&needsReview=` | oui | tirer au plus 20 mots au hasard. Renvoie `{ words, total }`, où `total` compte les mots de la sélection. |
+| `POST /reviews` | oui | enregistrer une réponse : `{ wordId, known }` |
 | `GET /tags` | oui | lister les étiquettes utilisées |
 
 | Code | Cas |

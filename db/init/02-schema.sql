@@ -61,6 +61,10 @@ CREATE TABLE saved_words (
   translation        text        NOT NULL,
   translation_origin text        NOT NULL,
   note               text        NOT NULL DEFAULT '',
+  -- Révision : réponses « Je savais » et « À revoir », et vrai si la dernière est « À revoir ».
+  known_count        integer     NOT NULL DEFAULT 0,
+  missed_count       integer     NOT NULL DEFAULT 0,
+  needs_review       boolean     NOT NULL DEFAULT false,
   created_at         timestamptz NOT NULL DEFAULT now(),
   updated_at         timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT saved_words_user_fk FOREIGN KEY (user_id) REFERENCES users ON DELETE CASCADE,

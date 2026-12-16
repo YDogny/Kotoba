@@ -1,9 +1,10 @@
 # Kotoba
 
-Extension de navigateur pour traduire des mots entre le français et le japonais, et garder ceux que l'on veut retenir dans un classeur personnel.
+Extension de navigateur pour traduire des mots entre le français et le japonais, garder ceux que l'on veut retenir dans un classeur personnel et les réviser.
 
 - **Traduction :** écriture, lecture en kana et en rōmaji, significations et phrases d'exemple.
 - **Classeur :** enregistrement avec note et étiquettes, recherche, filtre, modification, suppression et export CSV.
+- **Révision :** flashcards sur tout le classeur ou une étiquette, dans les deux sens, avec reprise des mots ratés.
 
 L'extension fonctionne dans Firefox, Edge et Chrome. Elle s'appuie sur une API et une base PostgreSQL lancées sur votre machine.
 
@@ -84,6 +85,7 @@ Edge et Chrome peuvent signaler que `background.scripts` n'est pas pris en charg
 - **Raccourci :** `Alt+K` ouvre la fenêtre de traduction.
 - **Clic droit :** sélectionner un mot dans une page, puis « Traduire avec Kotoba ».
 - **Classeur :** il s'ouvre dans la même fenêtre, avec l'onglet « Classeur ».
+- **Révision :** dans l'onglet « Réviser », choisir les mots et le sens, retourner chaque carte, puis répondre « Je savais » ou « À revoir ». « Mots à revoir seulement » reprend ceux que vous avez ratés la dernière fois.
 
 La traduction s'utilise sans compte. Pour enregistrer un mot, créez un compte depuis le bouton « Compte ».
 
@@ -112,12 +114,13 @@ Les mots de passe de `.env` et les scripts de `db/init/` ne sont pris en compte 
 
 ## Mettre à jour une installation existante
 
-À faire une fois si la base a été créée avant la version 1.4.0. Les comptes et les classeurs sont conservés, et les scripts peuvent être relancés.
+À faire une fois si la base a été créée avant la version 1.5.0. Les comptes et les classeurs sont conservés, et les scripts peuvent être relancés.
 
 ```powershell
 docker compose up -d db
 docker compose exec db sh -c "psql -U postgres kotoba -v ON_ERROR_STOP=1 -f /migrations/1.2.0.sql"
 docker compose exec db sh -c "psql -U postgres kotoba -v ON_ERROR_STOP=1 -f /migrations/1.4.0.sql"
+docker compose exec db sh -c "psql -U postgres kotoba -v ON_ERROR_STOP=1 -f /migrations/1.5.0.sql"
 docker compose up -d --build
 ```
 
